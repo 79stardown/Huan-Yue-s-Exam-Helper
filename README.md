@@ -4,6 +4,8 @@
 
 面向高中教室大屏的考试信息与考程显示工具。界面使用 **Avalonia UI 11**，主题与控件基于 **FluentAvalonia**，默认跟随 Windows 的用户体验。
 
+**下载**：[最新发布版 · Windows x64 自包含单文件](https://github.com/79stardown/Huan-Yue-s-Exam-Helper/releases/latest)（无需安装 .NET）
+
 ![考试主页](artifacts/ui-home-light.png)
 
 ## 功能
@@ -124,7 +126,7 @@ dotnet build .\ExamHelper.sln -c Release
 dotnet publish .\ExamHelper\ExamHelper.csproj -c Release -r win-x64 --self-contained false -o .\dist\ExamHelper-win-x64
 ```
 
-已发布的自包含单文件版本位于 `dist/ExamHelper-win-x64/ExamHelper.exe`，可直接双击运行，无需另装 .NET。
+自包含单文件版本发布在 [GitHub Releases](https://github.com/79stardown/Huan-Yue-s-Exam-Helper/releases)，可直接双击运行，无需另装 .NET。仓库中不包含 90 MB 以上的构建产物，本地构建后位于 `dist/ExamHelper-win-x64/ExamHelper.exe`。
 
 ## 配置位置
 
