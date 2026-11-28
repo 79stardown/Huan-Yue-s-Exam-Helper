@@ -126,14 +126,14 @@
                 </Button>
                 <Button Grid.Column="1" Classes="ghost"
                         Command="{Binding ClearBackgroundImageCommand}"
-                        IsEnabled="{Binding HasBackgroundImage}">
+                        IsEnabled="{Binding HasCustomBackgroundImage}">
                   <StackPanel Orientation="Horizontal" Spacing="7">
-                    <TextBlock Classes="glyph" Text="&#xE74D;" FontSize="13" />
-                    <TextBlock Text="移除" />
+                    <fa:SymbolIcon Symbol="Refresh" FontSize="13" />
+                    <TextBlock Text="恢复默认" />
                   </StackPanel>
                 </Button>
               </Grid>
-              <TextBlock Text="支持 PNG / JPG / BMP / WEBP / GIF，图片会复制到应用配置目录。"
+              <TextBlock Text="支持 PNG / JPG / BMP / WEBP / GIF；未选择图片时使用内置默认背景。"
                          FontSize="10.5" Classes="tertiary" TextWrapping="Wrap" />
             </StackPanel>
 

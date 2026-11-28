@@ -2,6 +2,7 @@ using System.Diagnostics;
 using Avalonia;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using Avalonia.Platform;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ExamHelper.Models;
@@ -18,6 +19,8 @@ public sealed class ThemeOption
 
 public sealed class SettingsViewModel : ObservableObject
 {
+    private const string DefaultBackgroundAssetUri = "avares://ExamHelper/Assets/default-background.jpg";
+
     private readonly AppSettings _settings;
     private readonly SettingsStore _store;
     private readonly IReadOnlyList<TimeZoneOption> _timeZones;
@@ -207,6 +210,7 @@ public sealed class SettingsViewModel : ObservableObject
                 OnPropertyChanged(nameof(HasNoBackgroundImage));
                 OnPropertyChanged(nameof(ShowBackgroundImage));
                 OnPropertyChanged(nameof(BackgroundImageName));
+                OnPropertyChanged(nameof(HasCustomBackgroundImage));
             }
         }
     }
@@ -215,9 +219,11 @@ public sealed class SettingsViewModel : ObservableObject
     public bool HasNoBackgroundImage => _backgroundImage is null;
     public bool ShowBackgroundImage => IsImageBackground && HasBackgroundImage;
 
-    public string BackgroundImageName => string.IsNullOrWhiteSpace(_settings.BackgroundImagePath)
-        ? "尚未选择图片"
-        : Path.GetFileName(_settings.BackgroundImagePath);
+    public bool HasCustomBackgroundImage => !string.IsNullOrWhiteSpace(_settings.BackgroundImagePath);
+
+    public string BackgroundImageName => HasCustomBackgroundImage
+        ? Path.GetFileName(_settings.BackgroundImagePath)
+        : "默认背景（内置）";
 
     public string BackgroundImageStatus
     {
@@ -489,38 +495,53 @@ public sealed class SettingsViewModel : ObservableObject
     public void ClearBackgroundImage()
     {
         _settings.BackgroundImagePath = string.Empty;
-        _settings.BackgroundMode = "Solid";
-        _backgroundModeIndex = 0;
+        _settings.BackgroundMode = "Image";
+        _backgroundModeIndex = 1;
         OnPropertyChanged(nameof(BackgroundModeIndex));
         OnPropertyChanged(nameof(IsSolidBackground));
         OnPropertyChanged(nameof(IsImageBackground));
         OnPropertyChanged(nameof(ShowBackgroundImage));
-        BackgroundImage = null;
+        OnPropertyChanged(nameof(HasCustomBackgroundImage));
+        OnPropertyChanged(nameof(BackgroundImageName));
+        LoadBackgroundImage();
         HasImageError = false;
-        BackgroundImageStatus = "已切换为纯色背景。";
+        BackgroundImageStatus = "已恢复内置默认背景。";
         _store.Save(_settings);
         SettingsChanged?.Invoke();
     }
 
     private void LoadBackgroundImage()
     {
-        if (string.IsNullOrWhiteSpace(_settings.BackgroundImagePath) ||
-            !File.Exists(_settings.BackgroundImagePath))
+        if (HasCustomBackgroundImage && File.Exists(_settings.BackgroundImagePath))
         {
-            BackgroundImage = null;
-            return;
+            try
+            {
+                using var stream = File.OpenRead(_settings.BackgroundImagePath);
+                BackgroundImage = new Bitmap(stream);
+                return;
+            }
+            catch (Exception ex)
+            {
+                HasImageError = true;
+                BackgroundImageStatus = $"自定义背景加载失败，已使用默认背景：{ex.Message}";
+            }
+        }
+        else if (HasCustomBackgroundImage)
+        {
+            HasImageError = false;
+            BackgroundImageStatus = "自定义背景文件不存在，已使用默认背景。";
         }
 
         try
         {
-            using var stream = File.OpenRead(_settings.BackgroundImagePath);
+            using var stream = AssetLoader.Open(new Uri(DefaultBackgroundAssetUri));
             BackgroundImage = new Bitmap(stream);
         }
         catch (Exception ex)
         {
             BackgroundImage = null;
             HasImageError = true;
-            BackgroundImageStatus = $"背景图片加载失败：{ex.Message}";
+            BackgroundImageStatus = $"默认背景加载失败：{ex.Message}";
         }
     }
 

@@ -201,6 +201,13 @@ viewModel.Settings.DebugModeEnabled = false;
 Settle(window);
 window.SelectPage("home");
 Settle(window);
+viewModel.Settings.ClearBackgroundImage();
+viewModel.SetFullscreen(true);
+Settle(window);
+SaveFrame(window, Path.Combine(outputDirectory, "ui-fullscreen-default.png"));
+viewModel.SetFullscreen(false);
+Settle(window);
+
 viewModel.RequestTomorrowPrompt();
 Settle(window);
 SaveFrame(window, Path.Combine(outputDirectory, "ui-tomorrow-prompt.png"));
@@ -223,6 +230,14 @@ static void TestCoreFlows(ExamHelper.Models.AppSettings settings, MainWindowView
     if (!viewModel.Settings.ShowBackgroundImage)
     {
         throw new InvalidOperationException("Image background should show the loaded image.");
+    }
+
+    viewModel.Settings.ClearBackgroundImage();
+    if (viewModel.Settings.HasCustomBackgroundImage ||
+        !viewModel.Settings.HasBackgroundImage ||
+        !viewModel.Settings.ShowBackgroundImage)
+    {
+        throw new InvalidOperationException("Default background was not loaded after clearing the custom image.");
     }
 
     viewModel.Settings.BackgroundModeIndex = 0;
