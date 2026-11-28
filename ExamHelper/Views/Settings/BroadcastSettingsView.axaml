@@ -1,0 +1,158 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:ExamHelper.ViewModels"
+             xmlns:fa="using:FluentAvalonia.UI.Controls"
+             x:Class="ExamHelper.Views.Settings.BroadcastSettingsView"
+             x:DataType="vm:SettingsViewModel"
+             mc:Ignorable="d">
+
+  <Grid Margin="24,20,24,20" RowDefinitions="Auto,*">
+    <StackPanel Grid.Row="0" Spacing="3" Margin="0,0,0,16">
+      <StackPanel Orientation="Horizontal" Spacing="10">
+        <fa:SymbolIcon Symbol="Volume" FontSize="22" VerticalAlignment="Center" />
+        <TextBlock Text="考试播报" FontSize="24" FontWeight="Bold"
+                   Foreground="{DynamicResource AppTextPrimaryBrush}" />
+      </StackPanel>
+      <TextBlock Text="设置考试关键时间点的滚动播报、提前分钟数和播报文本。"
+                 FontSize="12"
+                 Margin="34,0,0,0"
+                 Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+    </StackPanel>
+
+    <ScrollViewer Grid.Row="1"
+                  VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Spacing="14" Margin="0,0,2,0">
+        <Border Background="{DynamicResource AppInputBrush}"
+                CornerRadius="8"
+                Padding="12,9">
+          <TextBlock Text="播报优先使用主页填写且包含今天起止时间的考试；主页未填写完整时间时使用自动考程。关闭自动考程后，主页考试仍可触发播报。"
+                     FontSize="10.5"
+                     Foreground="{DynamicResource AppTextTertiaryBrush}"
+                     TextWrapping="Wrap" />
+        </Border>
+
+        <Border Classes="card" Padding="24,22">
+          <StackPanel Spacing="15">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="2">
+                <TextBlock Text="考前答题卡指令" FontSize="13" FontWeight="Medium"
+                           Foreground="{DynamicResource AppTextPrimaryBrush}" />
+                <TextBlock Text="默认考前 20 分钟，滚动播报后恢复时钟"
+                           FontSize="10.5" Classes="tertiary" />
+              </StackPanel>
+              <ToggleSwitch Grid.Column="1"
+                            IsChecked="{Binding BroadcastAnswerSheetEnabled, Mode=TwoWay}"
+                            OnContent="" OffContent=""
+                            VerticalAlignment="Center" />
+            </Grid>
+            <Grid ColumnDefinitions="Auto,110,Auto" ColumnSpacing="7"
+                  IsEnabled="{Binding BroadcastAnswerSheetEnabled}">
+              <TextBlock Text="提前" FontSize="12" VerticalAlignment="Center"
+                         Foreground="{DynamicResource AppTextSecondaryBrush}" />
+              <fa:NumberBox Grid.Column="1"
+                            Value="{Binding BroadcastAnswerSheetMinutes, Mode=TwoWay}"
+                            Minimum="1" Maximum="120" SmallChange="1"
+                            SpinButtonPlacementMode="Compact" />
+              <TextBlock Grid.Column="2" Text="分钟" FontSize="12"
+                         VerticalAlignment="Center"
+                         Foreground="{DynamicResource AppTextSecondaryBrush}" />
+            </Grid>
+            <TextBox Text="{Binding BroadcastAnswerSheetText, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
+                     AcceptsReturn="True"
+                     TextWrapping="Wrap"
+                     Height="104"
+                     VerticalContentAlignment="Top"
+                     IsEnabled="{Binding BroadcastAnswerSheetEnabled}"
+                     Watermark="答题卡分发与检查指令" />
+          </StackPanel>
+        </Border>
+
+        <Border Classes="card" Padding="24,22">
+          <StackPanel Spacing="15">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="2">
+                <TextBlock Text="考前试卷指令" FontSize="13" FontWeight="Medium"
+                           Foreground="{DynamicResource AppTextPrimaryBrush}" />
+                <TextBlock Text="默认考前 10 分钟，滚动播报后恢复时钟"
+                           FontSize="10.5" Classes="tertiary" />
+              </StackPanel>
+              <ToggleSwitch Grid.Column="1"
+                            IsChecked="{Binding BroadcastPaperEnabled, Mode=TwoWay}"
+                            OnContent="" OffContent=""
+                            VerticalAlignment="Center" />
+            </Grid>
+            <Grid ColumnDefinitions="Auto,110,Auto" ColumnSpacing="7"
+                  IsEnabled="{Binding BroadcastPaperEnabled}">
+              <TextBlock Text="提前" FontSize="12" VerticalAlignment="Center"
+                         Foreground="{DynamicResource AppTextSecondaryBrush}" />
+              <fa:NumberBox Grid.Column="1"
+                            Value="{Binding BroadcastPaperMinutes, Mode=TwoWay}"
+                            Minimum="1" Maximum="120" SmallChange="1"
+                            SpinButtonPlacementMode="Compact" />
+              <TextBlock Grid.Column="2" Text="分钟" FontSize="12"
+                         VerticalAlignment="Center"
+                         Foreground="{DynamicResource AppTextSecondaryBrush}" />
+            </Grid>
+            <TextBox Text="{Binding BroadcastPaperText, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
+                     AcceptsReturn="True"
+                     TextWrapping="Wrap"
+                     Height="82"
+                     VerticalContentAlignment="Top"
+                     IsEnabled="{Binding BroadcastPaperEnabled}"
+                     Watermark="试卷启封指令" />
+          </StackPanel>
+        </Border>
+
+        <Border Classes="card" Padding="24,22">
+          <StackPanel Spacing="15">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="2">
+                <TextBlock Text="结束前 15 分钟提醒" FontSize="13" FontWeight="Medium"
+                           Foreground="{DynamicResource AppTextPrimaryBrush}" />
+                <TextBlock Text="固定内容；开启后播报结束时切换为结束倒计时"
+                           FontSize="10.5" Classes="tertiary" />
+              </StackPanel>
+              <ToggleSwitch Grid.Column="1"
+                            IsChecked="{Binding BroadcastEndWarningEnabled, Mode=TwoWay}"
+                            OnContent="" OffContent=""
+                            VerticalAlignment="Center" />
+            </Grid>
+            <Border Background="{DynamicResource AppInputBrush}"
+                    CornerRadius="8"
+                    Padding="12,9">
+              <TextBlock Text="{Binding EndWarningFixedText}"
+                         FontSize="11.5"
+                         Foreground="{DynamicResource AppTextSecondaryBrush}"
+                         TextWrapping="Wrap" />
+            </Border>
+          </StackPanel>
+        </Border>
+
+        <Border Classes="card" Padding="24,22">
+          <StackPanel Spacing="15">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="2">
+                <TextBlock Text="考试结束倒计时" FontSize="13" FontWeight="Medium"
+                           Foreground="{DynamicResource AppTextPrimaryBrush}" />
+                <TextBlock Text="结束前 15 分钟起，用大号倒计时替代当前时间"
+                           FontSize="10.5" Classes="tertiary" />
+              </StackPanel>
+              <ToggleSwitch Grid.Column="1"
+                            IsChecked="{Binding BroadcastEndCountdownEnabled, Mode=TwoWay}"
+                            OnContent="" OffContent=""
+                            VerticalAlignment="Center" />
+            </Grid>
+
+            <TextBlock Text="考试结束时仍会滚动播报收卷指令；该播报内容固定，无法关闭。"
+                       FontSize="10.5"
+                       Foreground="{DynamicResource AppTextTertiaryBrush}"
+                       TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

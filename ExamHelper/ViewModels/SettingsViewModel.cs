@@ -1,0 +1,548 @@
+using System.Diagnostics;
+using Avalonia;
+using Avalonia.Media;
+using Avalonia.Media.Imaging;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using ExamHelper.Models;
+using ExamHelper.Services;
+
+namespace ExamHelper.ViewModels;
+
+public sealed class ThemeOption
+{
+    public required string Key { get; init; }
+    public required string DisplayName { get; init; }
+    public required string Description { get; init; }
+}
+
+public sealed class SettingsViewModel : ObservableObject
+{
+    private readonly AppSettings _settings;
+    private readonly SettingsStore _store;
+    private readonly IReadOnlyList<TimeZoneOption> _timeZones;
+    private readonly IReadOnlyList<ThemeOption> _themes;
+    private TimeZoneOption? _selectedTimeZone;
+    private ThemeOption? _selectedTheme;
+    private Color _backgroundColor;
+    private Bitmap? _backgroundImage;
+    private int _backgroundModeIndex;
+    private double _backgroundDim;
+    private string _backgroundImageStatus = string.Empty;
+    private bool _askTomorrowEnabled;
+    private TimeSpan? _tomorrowPromptTime;
+
+    public SettingsViewModel(AppSettings settings, SettingsStore store)
+    {
+        _settings = settings;
+        _store = store;
+
+        _timeZones = TimeZoneCatalog.BuildOptions(DateTimeOffset.UtcNow);
+        _themes =
+        [
+            new ThemeOption { Key = "Default", DisplayName = "跟随系统", Description = "跟随 Windows 的浅色 / 深色设置" },
+            new ThemeOption { Key = "Light", DisplayName = "浅色", Description = "明亮、清爽的浅色界面" },
+            new ThemeOption { Key = "Dark", DisplayName = "深色", Description = "适合低光环境的深色界面" }
+        ];
+
+        _selectedTimeZone = _timeZones.FirstOrDefault(option => option.Id == _settings.TimeZoneId) ?? _timeZones.FirstOrDefault();
+        _selectedTheme = _themes.FirstOrDefault(option => option.Key == _settings.Theme) ?? _themes[0];
+        _backgroundColor = ParseColor(_settings.BackgroundColorHex);
+        _backgroundBrush = new SolidColorBrush(_backgroundColor);
+        _backgroundModeIndex = _settings.BackgroundMode == "Image" ? 1 : 0;
+        _backgroundDim = _settings.BackgroundDim;
+        _askTomorrowEnabled = _settings.AskTomorrowEnabled;
+        _tomorrowPromptTime = TimeSpan.TryParse(_settings.AskTomorrowTime, out var promptTime)
+            ? promptTime
+            : new TimeSpan(19, 0, 0);
+
+        ClearBackgroundImageCommand = new RelayCommand(ClearBackgroundImage);
+        RequestTomorrowPromptCommand = new RelayCommand(() => RequestTomorrowPrompt?.Invoke());
+        OpenDataFolderCommand = new RelayCommand(OpenDataFolder);
+
+        LoadBackgroundImage();
+        ThemeService.Apply(_settings.Theme);
+    }
+
+    private IBrush _backgroundBrush;
+
+    public event Action? SettingsChanged;
+    public event Action? RequestTomorrowPrompt;
+
+    public IReadOnlyList<TimeZoneOption> TimeZones => _timeZones;
+    public IReadOnlyList<ThemeOption> Themes => _themes;
+    public IReadOnlyList<string> BackgroundModes { get; } = ["纯色背景", "自定义图片"];
+
+    public IRelayCommand ClearBackgroundImageCommand { get; }
+    public IRelayCommand RequestTomorrowPromptCommand { get; }
+    public IRelayCommand OpenDataFolderCommand { get; }
+
+    public TimeZoneOption? SelectedTimeZone
+    {
+        get => _selectedTimeZone;
+        set
+        {
+            if (value is null || !SetProperty(ref _selectedTimeZone, value))
+            {
+                return;
+            }
+
+            _settings.TimeZoneId = value.Id;
+            _store.Save(_settings);
+            SettingsChanged?.Invoke();
+        }
+    }
+
+    public ThemeOption? SelectedTheme
+    {
+        get => _selectedTheme;
+        set
+        {
+            if (value is null || !SetProperty(ref _selectedTheme, value))
+            {
+                return;
+            }
+
+            _settings.Theme = value.Key;
+            ThemeService.Apply(value.Key);
+            _store.Save(_settings);
+            SettingsChanged?.Invoke();
+        }
+    }
+
+    public bool ShowSeconds
+    {
+        get => _settings.ShowSeconds;
+        set
+        {
+            if (_settings.ShowSeconds == value)
+            {
+                return;
+            }
+
+            _settings.ShowSeconds = value;
+            OnPropertyChanged();
+            _store.Save(_settings);
+            SettingsChanged?.Invoke();
+        }
+    }
+
+    public int BackgroundModeIndex
+    {
+        get => _backgroundModeIndex;
+        set
+        {
+            if (!SetProperty(ref _backgroundModeIndex, value))
+            {
+                return;
+            }
+
+            _settings.BackgroundMode = value == 1 ? "Image" : "Solid";
+            _store.Save(_settings);
+            OnPropertyChanged(nameof(IsSolidBackground));
+            OnPropertyChanged(nameof(IsImageBackground));
+            OnPropertyChanged(nameof(ShowBackgroundImage));
+            SettingsChanged?.Invoke();
+        }
+    }
+
+    public bool IsSolidBackground => _backgroundModeIndex == 0;
+    public bool IsImageBackground => _backgroundModeIndex == 1;
+
+    public Color BackgroundColor
+    {
+        get => _backgroundColor;
+        set
+        {
+            if (!SetProperty(ref _backgroundColor, value))
+            {
+                return;
+            }
+
+            _settings.BackgroundColorHex = value.ToString();
+            _backgroundBrush = new SolidColorBrush(value);
+            OnPropertyChanged(nameof(BackgroundBrush));
+            OnPropertyChanged(nameof(BackgroundColorHex));
+            _store.Save(_settings);
+            SettingsChanged?.Invoke();
+        }
+    }
+
+    public string BackgroundColorHex => _settings.BackgroundColorHex.ToUpperInvariant();
+
+    public IBrush BackgroundBrush
+    {
+        get => _backgroundBrush;
+        private set => SetProperty(ref _backgroundBrush, value);
+    }
+
+    public double BackgroundDim
+    {
+        get => _backgroundDim;
+        set
+        {
+            var clamped = Math.Clamp(value, 0, 0.8);
+            if (!SetProperty(ref _backgroundDim, clamped))
+            {
+                return;
+            }
+
+            _settings.BackgroundDim = clamped;
+            OnPropertyChanged(nameof(BackgroundDimPercent));
+            _store.Save(_settings);
+            SettingsChanged?.Invoke();
+        }
+    }
+
+    public string BackgroundDimPercent => $"{Math.Round(_backgroundDim * 100):0}%";
+
+    public Bitmap? BackgroundImage
+    {
+        get => _backgroundImage;
+        private set
+        {
+            if (SetProperty(ref _backgroundImage, value))
+            {
+                OnPropertyChanged(nameof(HasBackgroundImage));
+                OnPropertyChanged(nameof(HasNoBackgroundImage));
+                OnPropertyChanged(nameof(ShowBackgroundImage));
+                OnPropertyChanged(nameof(BackgroundImageName));
+            }
+        }
+    }
+
+    public bool HasBackgroundImage => _backgroundImage is not null;
+    public bool HasNoBackgroundImage => _backgroundImage is null;
+    public bool ShowBackgroundImage => IsImageBackground && HasBackgroundImage;
+
+    public string BackgroundImageName => string.IsNullOrWhiteSpace(_settings.BackgroundImagePath)
+        ? "尚未选择图片"
+        : Path.GetFileName(_settings.BackgroundImagePath);
+
+    public string BackgroundImageStatus
+    {
+        get => _backgroundImageStatus;
+        private set
+        {
+            if (SetProperty(ref _backgroundImageStatus, value))
+            {
+                OnPropertyChanged(nameof(HasImageStatus));
+                OnPropertyChanged(nameof(HasImageError));
+            }
+        }
+    }
+
+    public bool HasImageStatus => !string.IsNullOrWhiteSpace(_backgroundImageStatus);
+    public bool HasImageError { get; private set; }
+
+    public bool AskTomorrowEnabled
+    {
+        get => _askTomorrowEnabled;
+        set
+        {
+            if (!SetProperty(ref _askTomorrowEnabled, value))
+            {
+                return;
+            }
+
+            _settings.AskTomorrowEnabled = value;
+            _store.Save(_settings);
+            SettingsChanged?.Invoke();
+        }
+    }
+
+    public TimeSpan? TomorrowPromptTime
+    {
+        get => _tomorrowPromptTime;
+        set
+        {
+            if (value is not { } promptTime || !SetProperty(ref _tomorrowPromptTime, promptTime))
+            {
+                return;
+            }
+
+            _settings.AskTomorrowTime = $"{promptTime.Hours:00}:{promptTime.Minutes:00}";
+            OnPropertyChanged(nameof(TomorrowPromptTimeText));
+            _store.Save(_settings);
+            SettingsChanged?.Invoke();
+        }
+    }
+
+    public string TomorrowPromptTimeText => $"每天 {_settings.AskTomorrowTime} 后询问明天的考程";
+
+    public bool BroadcastAnswerSheetEnabled
+    {
+        get => _settings.BroadcastAnswerSheetEnabled;
+        set
+        {
+            if (_settings.BroadcastAnswerSheetEnabled == value)
+            {
+                return;
+            }
+
+            _settings.BroadcastAnswerSheetEnabled = value;
+            OnPropertyChanged();
+            _store.Save(_settings);
+            SettingsChanged?.Invoke();
+        }
+    }
+
+    public double BroadcastAnswerSheetMinutes
+    {
+        get => _settings.BroadcastAnswerSheetMinutes;
+        set
+        {
+            var minutes = Math.Clamp((int)Math.Round(value), 1, 120);
+            if (_settings.BroadcastAnswerSheetMinutes == minutes)
+            {
+                return;
+            }
+
+            _settings.BroadcastAnswerSheetMinutes = minutes;
+            OnPropertyChanged();
+            _store.Save(_settings);
+            SettingsChanged?.Invoke();
+        }
+    }
+
+    public string BroadcastAnswerSheetText
+    {
+        get => _settings.BroadcastAnswerSheetText;
+        set
+        {
+            if (_settings.BroadcastAnswerSheetText == value)
+            {
+                return;
+            }
+
+            _settings.BroadcastAnswerSheetText = value ?? string.Empty;
+            OnPropertyChanged();
+            _store.Save(_settings);
+            SettingsChanged?.Invoke();
+        }
+    }
+
+    public bool BroadcastPaperEnabled
+    {
+        get => _settings.BroadcastPaperEnabled;
+        set
+        {
+            if (_settings.BroadcastPaperEnabled == value)
+            {
+                return;
+            }
+
+            _settings.BroadcastPaperEnabled = value;
+            OnPropertyChanged();
+            _store.Save(_settings);
+            SettingsChanged?.Invoke();
+        }
+    }
+
+    public double BroadcastPaperMinutes
+    {
+        get => _settings.BroadcastPaperMinutes;
+        set
+        {
+            var minutes = Math.Clamp((int)Math.Round(value), 1, 120);
+            if (_settings.BroadcastPaperMinutes == minutes)
+            {
+                return;
+            }
+
+            _settings.BroadcastPaperMinutes = minutes;
+            OnPropertyChanged();
+            _store.Save(_settings);
+            SettingsChanged?.Invoke();
+        }
+    }
+
+    public string BroadcastPaperText
+    {
+        get => _settings.BroadcastPaperText;
+        set
+        {
+            if (_settings.BroadcastPaperText == value)
+            {
+                return;
+            }
+
+            _settings.BroadcastPaperText = value ?? string.Empty;
+            OnPropertyChanged();
+            _store.Save(_settings);
+            SettingsChanged?.Invoke();
+        }
+    }
+
+    public bool BroadcastEndWarningEnabled
+    {
+        get => _settings.BroadcastEndWarningEnabled;
+        set
+        {
+            if (_settings.BroadcastEndWarningEnabled == value)
+            {
+                return;
+            }
+
+            _settings.BroadcastEndWarningEnabled = value;
+            OnPropertyChanged();
+            _store.Save(_settings);
+            SettingsChanged?.Invoke();
+        }
+    }
+
+    public bool BroadcastEndCountdownEnabled
+    {
+        get => _settings.BroadcastEndCountdownEnabled;
+        set
+        {
+            if (_settings.BroadcastEndCountdownEnabled == value)
+            {
+                return;
+            }
+
+            _settings.BroadcastEndCountdownEnabled = value;
+            OnPropertyChanged();
+            _store.Save(_settings);
+            SettingsChanged?.Invoke();
+        }
+    }
+
+    public string EndWarningFixedText => BroadcastDefaults.EndWarning15Text;
+
+    public bool ScheduleCycleEnabled
+    {
+        get => _settings.ScheduleCycleEnabled;
+        set
+        {
+            if (_settings.ScheduleCycleEnabled == value)
+            {
+                return;
+            }
+
+            _settings.ScheduleCycleEnabled = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(ScheduleCycleDescription));
+            _store.Save(_settings);
+            SettingsChanged?.Invoke();
+        }
+    }
+
+    public string ScheduleCycleDescription => ScheduleCycleEnabled
+        ? "开启：最后一个考程日结束后，自动回到第一考程继续循环。"
+        : "关闭：考程组按天依次执行，最后一个考程日结束后进入非考试日，不自动回到第一考程。";
+
+    public bool DebugModeEnabled
+    {
+        get => _settings.DebugModeEnabled;
+        set
+        {
+            if (_settings.DebugModeEnabled == value)
+            {
+                return;
+            }
+
+            _settings.DebugModeEnabled = value;
+            OnPropertyChanged();
+            _store.Save(_settings);
+            SettingsChanged?.Invoke();
+        }
+    }
+
+    public string DataDirectory => _store.DataDirectory;
+
+    public bool HasImageLoadWarning => _store.LoadWarning is not null;
+
+    public string? ImageLoadWarning => _store.LoadWarning;
+
+    public void SetBackgroundImage(string sourcePath)
+    {
+        try
+        {
+            var imported = _store.ImportBackgroundImage(sourcePath);
+            Bitmap bitmap;
+            using (var stream = File.OpenRead(imported))
+            {
+                bitmap = new Bitmap(stream);
+            }
+
+            _settings.BackgroundImagePath = imported;
+            _settings.BackgroundMode = "Image";
+            _backgroundModeIndex = 1;
+            OnPropertyChanged(nameof(BackgroundModeIndex));
+            OnPropertyChanged(nameof(IsSolidBackground));
+            OnPropertyChanged(nameof(IsImageBackground));
+            OnPropertyChanged(nameof(ShowBackgroundImage));
+            HasImageError = false;
+            BackgroundImageStatus = "图片已保存到本机配置目录。";
+            BackgroundImage = bitmap;
+            _store.Save(_settings);
+            SettingsChanged?.Invoke();
+        }
+        catch (Exception ex)
+        {
+            HasImageError = true;
+            BackgroundImageStatus = $"无法使用这张图片：{ex.Message}";
+        }
+    }
+
+    public void ClearBackgroundImage()
+    {
+        _settings.BackgroundImagePath = string.Empty;
+        _settings.BackgroundMode = "Solid";
+        _backgroundModeIndex = 0;
+        OnPropertyChanged(nameof(BackgroundModeIndex));
+        OnPropertyChanged(nameof(IsSolidBackground));
+        OnPropertyChanged(nameof(IsImageBackground));
+        OnPropertyChanged(nameof(ShowBackgroundImage));
+        BackgroundImage = null;
+        HasImageError = false;
+        BackgroundImageStatus = "已切换为纯色背景。";
+        _store.Save(_settings);
+        SettingsChanged?.Invoke();
+    }
+
+    private void LoadBackgroundImage()
+    {
+        if (string.IsNullOrWhiteSpace(_settings.BackgroundImagePath) ||
+            !File.Exists(_settings.BackgroundImagePath))
+        {
+            BackgroundImage = null;
+            return;
+        }
+
+        try
+        {
+            using var stream = File.OpenRead(_settings.BackgroundImagePath);
+            BackgroundImage = new Bitmap(stream);
+        }
+        catch (Exception ex)
+        {
+            BackgroundImage = null;
+            HasImageError = true;
+            BackgroundImageStatus = $"背景图片加载失败：{ex.Message}";
+        }
+    }
+
+    private static Color ParseColor(string value)
+    {
+        return Color.TryParse(value, out var color) ? color : Color.Parse("#0B1730");
+    }
+
+    private void OpenDataFolder()
+    {
+        try
+        {
+            Directory.CreateDirectory(_store.DataDirectory);
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = _store.DataDirectory,
+                UseShellExecute = true
+            });
+        }
+        catch
+        {
+            // 打开资源管理器失败并不影响应用本身。
+        }
+    }
+}

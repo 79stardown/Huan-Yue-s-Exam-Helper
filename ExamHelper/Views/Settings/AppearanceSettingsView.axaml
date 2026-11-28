@@ -1,0 +1,181 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:ExamHelper.ViewModels"
+             xmlns:fa="using:FluentAvalonia.UI.Controls"
+             x:Class="ExamHelper.Views.Settings.AppearanceSettingsView"
+             x:DataType="vm:SettingsViewModel"
+             mc:Ignorable="d">
+
+  <Grid Margin="24,20,24,20" RowDefinitions="Auto,*">
+    <StackPanel Grid.Row="0" Spacing="3" Margin="0,0,0,16">
+      <StackPanel Orientation="Horizontal" Spacing="10">
+        <fa:SymbolIcon Symbol="Edit" FontSize="22" VerticalAlignment="Center" />
+        <TextBlock Text="外观与背景" FontSize="24" FontWeight="Bold"
+                   Foreground="{DynamicResource AppTextPrimaryBrush}" />
+      </StackPanel>
+      <TextBlock Text="选择应用主题，并设置进入全屏时使用的背景。"
+                 FontSize="12"
+                 Margin="34,0,0,0"
+                 Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+    </StackPanel>
+
+    <ScrollViewer Grid.Row="1"
+                  VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Spacing="14" Margin="0,0,2,0">
+        <Border Classes="card" Padding="24,22">
+          <StackPanel Spacing="16">
+            <StackPanel Spacing="6">
+              <TextBlock Text="应用主题" FontSize="12.5" FontWeight="SemiBold"
+                         Foreground="{DynamicResource AppTextSecondaryBrush}" />
+              <ComboBox ItemsSource="{Binding Themes}"
+                        SelectedItem="{Binding SelectedTheme, Mode=TwoWay}"
+                        HorizontalAlignment="Stretch">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:ThemeOption">
+                    <StackPanel Spacing="1" Margin="0,2">
+                      <TextBlock Text="{Binding DisplayName}" FontSize="13" />
+                      <TextBlock Text="{Binding Description}" FontSize="10.5"
+                                 Foreground="{DynamicResource AppTextTertiaryBrush}" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+            </StackPanel>
+
+            <Border Height="1" Background="{DynamicResource AppDividerBrush}" />
+
+            <StackPanel Spacing="6">
+              <TextBlock Text="全屏背景类型" FontSize="12.5" FontWeight="SemiBold"
+                         Foreground="{DynamicResource AppTextSecondaryBrush}" />
+              <ComboBox ItemsSource="{Binding BackgroundModes}"
+                        SelectedIndex="{Binding BackgroundModeIndex, Mode=TwoWay}"
+                        HorizontalAlignment="Stretch" />
+            </StackPanel>
+
+            <StackPanel Spacing="8" IsVisible="{Binding IsSolidBackground}">
+              <TextBlock Text="背景颜色" FontSize="12.5" FontWeight="SemiBold"
+                         Foreground="{DynamicResource AppTextSecondaryBrush}" />
+              <Border Background="{DynamicResource AppInputBrush}"
+                      BorderBrush="{DynamicResource AppCardBorderBrush}"
+                      BorderThickness="1"
+                      CornerRadius="8"
+                      Padding="12,9">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                  <ColorPicker Color="{Binding BackgroundColor, Mode=TwoWay}"
+                               IsAlphaEnabled="False"
+                               Width="64" Height="36"
+                               VerticalAlignment="Center" />
+                  <StackPanel Grid.Column="1" Margin="13,0,0,0" VerticalAlignment="Center" Spacing="1">
+                    <TextBlock Text="纯色投影背景" FontSize="12.5" FontWeight="Medium"
+                               Foreground="{DynamicResource AppTextPrimaryBrush}" />
+                    <TextBlock Text="建议选择深色，投影时更护眼"
+                               FontSize="10.5" Classes="tertiary" />
+                  </StackPanel>
+                  <Border Grid.Column="2" Classes="chip" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding BackgroundColorHex}" FontSize="11"
+                               FontFamily="Consolas" />
+                  </Border>
+                </Grid>
+              </Border>
+            </StackPanel>
+
+            <StackPanel Spacing="9" IsVisible="{Binding IsImageBackground}">
+              <TextBlock Text="自定义图片" FontSize="12.5" FontWeight="SemiBold"
+                         Foreground="{DynamicResource AppTextSecondaryBrush}" />
+              <Border CornerRadius="8" ClipToBounds="True"
+                      Background="{DynamicResource AppInputBrush}"
+                      BorderBrush="{DynamicResource AppCardBorderBrush}"
+                      BorderThickness="1"
+                      Height="210">
+                <Grid>
+                  <Image Source="{Binding BackgroundImage}"
+                         Stretch="UniformToFill"
+                         IsVisible="{Binding HasBackgroundImage}" />
+                  <StackPanel IsVisible="{Binding HasNoBackgroundImage}"
+                              VerticalAlignment="Center"
+                              HorizontalAlignment="Center"
+                              Spacing="7">
+                    <TextBlock Classes="glyphLarge" Text="&#xE8B9;" FontSize="24"
+                               Foreground="{DynamicResource AppTextTertiaryBrush}"
+                               HorizontalAlignment="Center" />
+                    <TextBlock Text="尚未选择背景图片"
+                               FontSize="12.5" Classes="tertiary"
+                               HorizontalAlignment="Center" />
+                  </StackPanel>
+                  <Border VerticalAlignment="Bottom"
+                          Background="#99000000"
+                          Padding="12,7"
+                          IsVisible="{Binding HasBackgroundImage}">
+                    <TextBlock Text="{Binding BackgroundImageName}"
+                               FontSize="10.5" Foreground="#E6FFFFFF"
+                               TextTrimming="CharacterEllipsis" />
+                  </Border>
+                </Grid>
+              </Border>
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <Button Classes="ghost" Click="OnPickBackgroundImageClick"
+                        HorizontalAlignment="Stretch">
+                  <StackPanel Orientation="Horizontal" Spacing="7"
+                              HorizontalAlignment="Center">
+                    <fa:SymbolIcon Symbol="OpenFile" FontSize="13" />
+                    <TextBlock Text="选择图片" />
+                  </StackPanel>
+                </Button>
+                <Button Grid.Column="1" Classes="ghost"
+                        Command="{Binding ClearBackgroundImageCommand}"
+                        IsEnabled="{Binding HasBackgroundImage}">
+                  <StackPanel Orientation="Horizontal" Spacing="7">
+                    <TextBlock Classes="glyph" Text="&#xE74D;" FontSize="13" />
+                    <TextBlock Text="移除" />
+                  </StackPanel>
+                </Button>
+              </Grid>
+              <TextBlock Text="支持 PNG / JPG / BMP / WEBP / GIF，图片会复制到应用配置目录。"
+                         FontSize="10.5" Classes="tertiary" TextWrapping="Wrap" />
+            </StackPanel>
+
+            <Border IsVisible="{Binding HasImageStatus}"
+                    Background="{DynamicResource AppInputBrush}"
+                    CornerRadius="8"
+                    Padding="11,8">
+              <TextBlock Text="{Binding BackgroundImageStatus}"
+                         FontSize="11" Classes="secondary"
+                         TextWrapping="Wrap" />
+            </Border>
+
+            <Border Height="1" Background="{DynamicResource AppDividerBrush}" />
+
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="2">
+                <TextBlock Text="背景遮罩" FontSize="12.5" FontWeight="SemiBold"
+                           Foreground="{DynamicResource AppTextSecondaryBrush}" />
+                <TextBlock Text="增强文字在图片上的可读性"
+                           FontSize="10.5" Classes="tertiary" />
+              </StackPanel>
+              <TextBlock Grid.Column="1" Text="{Binding BackgroundDimPercent}"
+                         FontSize="12" FontWeight="SemiBold"
+                         Foreground="{DynamicResource AppAccentTextBrush}"
+                         VerticalAlignment="Center" />
+            </Grid>
+            <Slider Minimum="0" Maximum="0.8"
+                    Value="{Binding BackgroundDim, Mode=TwoWay}" />
+          </StackPanel>
+        </Border>
+
+        <Border Classes="card" Padding="18,15">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <fa:SymbolIcon Symbol="Important" FontSize="15"
+                           Foreground="{DynamicResource AppTextTertiaryBrush}"
+                           VerticalAlignment="Center" />
+            <TextBlock Text="背景图片与遮罩会立即应用到全屏显示。"
+                       FontSize="11" Classes="secondary"
+                       TextWrapping="Wrap" VerticalAlignment="Center" />
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

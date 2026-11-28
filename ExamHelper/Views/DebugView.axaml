@@ -1,0 +1,274 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:ExamHelper.ViewModels"
+             xmlns:fa="using:FluentAvalonia.UI.Controls"
+             xmlns:controls="using:ExamHelper.Controls"
+             x:Class="ExamHelper.Views.DebugView"
+             x:DataType="vm:DebugConsoleViewModel"
+             mc:Ignorable="d"
+             d:DesignWidth="1200"
+             d:DesignHeight="800">
+
+  <Grid Margin="24,20,24,20" RowDefinitions="Auto,*">
+    <StackPanel Grid.Row="0" Spacing="3" Margin="0,0,0,16">
+      <StackPanel Orientation="Horizontal" Spacing="10">
+        <fa:SymbolIcon Symbol="Repair" FontSize="22" VerticalAlignment="Center" />
+        <TextBlock Text="调试控制台"
+                   FontSize="24"
+                   FontWeight="Bold"
+                   Foreground="{DynamicResource AppTextPrimaryBrush}" />
+        <Border Classes="chip" Background="{DynamicResource AppAccentSoftBrush}"
+                VerticalAlignment="Center" Margin="4,0,0,0">
+          <TextBlock Text="调试模式" FontSize="10.5"
+                     Foreground="{DynamicResource AppAccentTextBrush}" />
+        </Border>
+      </StackPanel>
+      <TextBlock Text="无需等待考试时间，直接触发标准播报，检查全屏滚动效果。调试播报不会写入正式触发记录，也不会修改考程。"
+                 FontSize="12"
+                 Margin="34,0,0,0"
+                 Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                 TextWrapping="Wrap" />
+    </StackPanel>
+
+    <Grid Grid.Row="1" ColumnDefinitions="370,12,*">
+      <Border Grid.Column="0" Classes="card" Padding="20,18">
+        <Grid RowDefinitions="Auto,*,Auto">
+          <StackPanel Spacing="10">
+            <TextBlock Text="播报指令" Classes="sectionTitle" />
+            <TextBlock Text="点击后将在右侧立即滚动预览，同一时间只播放一条。"
+                       FontSize="11"
+                       Foreground="{DynamicResource AppTextTertiaryBrush}"
+                       TextWrapping="Wrap" />
+          </StackPanel>
+
+          <StackPanel Grid.Row="1" Spacing="8" Margin="0,18,0,18">
+            <Button Classes="ghost"
+                    Command="{Binding PlayAnswerSheetCommand}"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Stretch"
+                    Padding="14,10">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                <fa:SymbolIcon Symbol="Calendar" FontSize="18"
+                               Foreground="{DynamicResource AppAccentTextBrush}"
+                               VerticalAlignment="Center" />
+                <StackPanel Grid.Column="1" Spacing="2">
+                  <TextBlock Text="考试开始前 · 答题卡指令"
+                             FontSize="13" FontWeight="SemiBold"
+                             Foreground="{DynamicResource AppTextPrimaryBrush}" />
+                  <TextBlock Text="启封、分发答题卡与填写检查"
+                             FontSize="10.5"
+                             Foreground="{DynamicResource AppTextTertiaryBrush}" />
+                </StackPanel>
+              </Grid>
+            </Button>
+
+            <Button Classes="ghost"
+                    Command="{Binding PlayPaperCommand}"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Stretch"
+                    Padding="14,10">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                <fa:SymbolIcon Symbol="Document" FontSize="18"
+                               Foreground="{DynamicResource AppAccentTextBrush}"
+                               VerticalAlignment="Center" />
+                <StackPanel Grid.Column="1" Spacing="2">
+                  <TextBlock Text="考试开始前 · 试卷指令"
+                             FontSize="13" FontWeight="SemiBold"
+                             Foreground="{DynamicResource AppTextPrimaryBrush}" />
+                  <TextBlock Text="启封试卷、核对科目与份数"
+                             FontSize="10.5"
+                             Foreground="{DynamicResource AppTextTertiaryBrush}" />
+                </StackPanel>
+              </Grid>
+            </Button>
+
+            <Button Classes="ghost"
+                    Command="{Binding PlayEndWarningCommand}"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Stretch"
+                    Padding="14,10">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                <fa:SymbolIcon Symbol="Clock" FontSize="18"
+                               Foreground="#F59E0B"
+                               VerticalAlignment="Center" />
+                <StackPanel Grid.Column="1" Spacing="2">
+                  <TextBlock Text="考试结束前 · 15 分钟提醒"
+                             FontSize="13" FontWeight="SemiBold"
+                             Foreground="{DynamicResource AppTextPrimaryBrush}" />
+                  <TextBlock Text="固定提醒文本"
+                             FontSize="10.5"
+                             Foreground="{DynamicResource AppTextTertiaryBrush}" />
+                </StackPanel>
+              </Grid>
+            </Button>
+
+            <Button Classes="ghost"
+                    Command="{Binding PlayExamEndCommand}"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Stretch"
+                    Padding="14,10">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                <fa:SymbolIcon Symbol="Cancel" FontSize="18"
+                               Foreground="#E74C3C"
+                               VerticalAlignment="Center" />
+                <StackPanel Grid.Column="1" Spacing="2">
+                  <TextBlock Text="考试结束 · 收卷指令"
+                             FontSize="13" FontWeight="SemiBold"
+                             Foreground="{DynamicResource AppTextPrimaryBrush}" />
+                  <TextBlock Text="停止答题并整理答题卡"
+                             FontSize="10.5"
+                             Foreground="{DynamicResource AppTextTertiaryBrush}" />
+                </StackPanel>
+              </Grid>
+            </Button>
+
+            <Border Height="1" Background="{DynamicResource AppDividerBrush}"
+                    Margin="0,4" />
+
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+              <Button Classes="ghost"
+                      Command="{Binding StopPreviewCommand}"
+                      HorizontalAlignment="Stretch"
+                      IsEnabled="{Binding IsPreviewing}">
+                <StackPanel Orientation="Horizontal" Spacing="7"
+                            HorizontalAlignment="Center">
+                  <fa:SymbolIcon Symbol="Cancel" FontSize="12" />
+                  <TextBlock Text="停止播报" />
+                </StackPanel>
+              </Button>
+              <Button Grid.Column="1" Classes="primary"
+                      Command="{Binding PlayOnFullscreenCommand}"
+                      HorizontalAlignment="Stretch"
+                      IsEnabled="{Binding IsPreviewing}"
+                      ToolTip.Tip="进入实际全屏，按正式播报流程播放当前指令">
+                <StackPanel Orientation="Horizontal" Spacing="7"
+                            HorizontalAlignment="Center">
+                  <fa:SymbolIcon Symbol="FullScreen" FontSize="12" Foreground="White" />
+                  <TextBlock Text="全屏播放" />
+                </StackPanel>
+              </Button>
+            </Grid>
+          </StackPanel>
+
+          <Border Grid.Row="2"
+                  Background="{DynamicResource AppInputBrush}"
+                  CornerRadius="8"
+                  Padding="12,9">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+              <fa:SymbolIcon Symbol="Important" FontSize="13"
+                             Foreground="{DynamicResource AppTextTertiaryBrush}"
+                             VerticalAlignment="Top" Margin="0,1,0,0" />
+              <TextBlock Grid.Column="1"
+                         Text="这些按钮会直接调用全屏实际使用的滚动播报组件。文本内容来自「设置 → 考试播报」中的配置。"
+                         FontSize="10.5"
+                         Foreground="{DynamicResource AppTextTertiaryBrush}"
+                         TextWrapping="Wrap" />
+            </Grid>
+          </Border>
+        </Grid>
+      </Border>
+
+      <Border Grid.Column="2" Classes="card" Padding="20,18">
+        <Grid RowDefinitions="Auto,*">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Spacing="2">
+              <TextBlock Text="播报预览" Classes="sectionTitle" />
+              <TextBlock Text="{Binding PreviewTitle}"
+                         FontSize="11" Foreground="{DynamicResource AppTextTertiaryBrush}" />
+            </StackPanel>
+            <Border Grid.Column="1" Classes="chip" VerticalAlignment="Top">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <Ellipse Width="6" Height="6"
+                         Fill="{DynamicResource AppAccentBrush}"
+                         VerticalAlignment="Center" />
+                <TextBlock Text="实时预览" FontSize="10"
+                           Foreground="{DynamicResource AppTextSecondaryBrush}" />
+              </StackPanel>
+            </Border>
+          </Grid>
+
+          <Border Grid.Row="1"
+                  Margin="0,14,0,0"
+                  CornerRadius="8"
+                  ClipToBounds="True"
+                  BorderBrush="{DynamicResource AppCardBorderBrush}"
+                  BorderThickness="1">
+            <Grid>
+              <Border Background="{Binding Settings.BackgroundBrush}" />
+              <Image Source="{Binding Settings.BackgroundImage}"
+                     Stretch="UniformToFill"
+                     IsVisible="{Binding Settings.ShowBackgroundImage}" />
+              <Border Background="#000000" Opacity="{Binding Settings.BackgroundDim}" />
+              <Border>
+                <Border.Background>
+                  <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                    <GradientStop Offset="0" Color="#66000000" />
+                    <GradientStop Offset="0.5" Color="#22000000" />
+                    <GradientStop Offset="1" Color="#99000000" />
+                  </LinearGradientBrush>
+                </Border.Background>
+              </Border>
+
+              <Grid Margin="28,24">
+                <StackPanel IsVisible="{Binding IsPreviewIdle}"
+                            HorizontalAlignment="Center" VerticalAlignment="Center"
+                            Spacing="10">
+                  <Border Width="46" Height="46" CornerRadius="23"
+                          Background="#1FFFFFFF" HorizontalAlignment="Center">
+                    <fa:SymbolIcon Symbol="Volume" FontSize="20"
+                                   Foreground="#B8FFFFFF"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </Border>
+                  <TextBlock Text="选择左侧的播报指令开始预览"
+                             FontSize="15"
+                             Foreground="#D9FFFFFF"
+                             HorizontalAlignment="Center" />
+                  <TextBlock Text="预览使用当前全屏背景与遮罩"
+                             FontSize="11"
+                             Foreground="#80FFFFFF"
+                             HorizontalAlignment="Center" />
+                </StackPanel>
+
+                <Grid IsVisible="{Binding IsPreviewing}"
+                      RowDefinitions="Auto,*,Auto">
+                  <StackPanel Orientation="Horizontal" Spacing="8"
+                              HorizontalAlignment="Center">
+                    <Border Width="22" Height="3" CornerRadius="2"
+                            Background="#7DD3FF" VerticalAlignment="Center" />
+                    <TextBlock Text="考试指令" FontSize="16" FontWeight="SemiBold"
+                               Foreground="#C7FFFFFF" LetterSpacing="1" />
+                    <Border Width="22" Height="3" CornerRadius="2"
+                            Background="#7DD3FF" VerticalAlignment="Center" />
+                  </StackPanel>
+
+                  <Border Grid.Row="1"
+                          Height="100"
+                          Margin="0,24"
+                          Background="#1FFFFFFF"
+                          BorderBrush="#33FFFFFF"
+                          BorderThickness="1"
+                          CornerRadius="8"
+                          ClipToBounds="True"
+                          VerticalAlignment="Center">
+                    <controls:ScrollingBanner Text="{Binding PreviewText}"
+                                              IsActive="{Binding IsPreviewing}"
+                                              Revision="{Binding PreviewRevision}" />
+                  </Border>
+
+                  <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="6"
+                              HorizontalAlignment="Center">
+                    <fa:SymbolIcon Symbol="Clock" FontSize="11" Foreground="#80FFFFFF" />
+                    <TextBlock Text="播报期间当前时间隐藏，结束后恢复"
+                               FontSize="10.5" Foreground="#80FFFFFF" />
+                  </StackPanel>
+                </Grid>
+              </Grid>
+            </Grid>
+          </Border>
+        </Grid>
+      </Border>
+    </Grid>
+  </Grid>
+</UserControl>

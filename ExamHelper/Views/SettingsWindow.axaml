@@ -1,0 +1,64 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="using:ExamHelper.ViewModels"
+        xmlns:ui="using:FluentAvalonia.UI.Controls"
+        x:Class="ExamHelper.Views.SettingsWindow"
+        x:DataType="vm:SettingsViewModel"
+        mc:Ignorable="d"
+        Title="设置 - 桓月的考试助手"
+        Icon="/Assets/app.ico"
+        Width="1120"
+        Height="780"
+        MinWidth="900"
+        MinHeight="620"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Background="{DynamicResource AppWindowBackgroundBrush}">
+
+  <ui:NavigationView x:Name="NavView"
+                     PaneDisplayMode="Left"
+                     OpenPaneLength="220"
+                     CompactPaneLength="48"
+                     IsBackButtonVisible="False"
+                     IsSettingsVisible="False"
+                     AlwaysShowHeader="False"
+                     PaneTitle="设置"
+                     SelectionChanged="NavView_SelectionChanged">
+    <ui:NavigationView.MenuItems>
+      <ui:NavigationViewItem Content="外观与背景" Tag="appearance">
+        <ui:NavigationViewItem.IconSource>
+          <ui:SymbolIconSource Symbol="Edit" />
+        </ui:NavigationViewItem.IconSource>
+      </ui:NavigationViewItem>
+      <ui:NavigationViewItem Content="时钟与时区" Tag="clock">
+        <ui:NavigationViewItem.IconSource>
+          <ui:SymbolIconSource Symbol="Clock" />
+        </ui:NavigationViewItem.IconSource>
+      </ui:NavigationViewItem>
+      <ui:NavigationViewItem Content="考试播报" Tag="broadcast">
+        <ui:NavigationViewItem.IconSource>
+          <ui:SymbolIconSource Symbol="Volume" />
+        </ui:NavigationViewItem.IconSource>
+      </ui:NavigationViewItem>
+      <ui:NavigationViewItem Content="考程循环" Tag="cycle">
+        <ui:NavigationViewItem.IconSource>
+          <ui:SymbolIconSource Symbol="Calendar" />
+        </ui:NavigationViewItem.IconSource>
+      </ui:NavigationViewItem>
+      <ui:NavigationViewItem Content="晚间提醒" Tag="reminder">
+        <ui:NavigationViewItem.IconSource>
+          <ui:SymbolIconSource Symbol="Calendar" />
+        </ui:NavigationViewItem.IconSource>
+      </ui:NavigationViewItem>
+      <ui:NavigationViewItem Content="调试与数据" Tag="advanced">
+        <ui:NavigationViewItem.IconSource>
+          <ui:SymbolIconSource Symbol="Repair" />
+        </ui:NavigationViewItem.IconSource>
+      </ui:NavigationViewItem>
+    </ui:NavigationView.MenuItems>
+
+    <ContentControl x:Name="ContentHost" />
+  </ui:NavigationView>
+</Window>

@@ -1,0 +1,102 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="using:ExamHelper.ViewModels"
+        xmlns:views="using:ExamHelper.Views"
+        xmlns:ui="using:FluentAvalonia.UI.Controls"
+        x:Class="ExamHelper.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        mc:Ignorable="d"
+        Title="桓月的考试助手"
+        Icon="/Assets/app.ico"
+        Width="1440"
+        Height="900"
+        MinWidth="1280"
+        MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        WindowState="Maximized"
+        Background="{DynamicResource AppWindowBackgroundBrush}">
+
+  <Grid ClipToBounds="True">
+    <Grid IsVisible="{Binding IsFullscreen}">
+      <Border Background="{Binding Settings.BackgroundBrush}" />
+      <Image Source="{Binding Settings.BackgroundImage}"
+             Stretch="UniformToFill"
+             IsVisible="{Binding Settings.ShowBackgroundImage}" />
+      <Border Background="#000000" Opacity="{Binding Settings.BackgroundDim}" />
+      <Border>
+        <Border.Background>
+          <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+            <GradientStop Offset="0" Color="#59000000" />
+            <GradientStop Offset="0.36" Color="#14000000" />
+            <GradientStop Offset="0.7" Color="#1A000000" />
+            <GradientStop Offset="1" Color="#80000000" />
+          </LinearGradientBrush>
+        </Border.Background>
+      </Border>
+    </Grid>
+
+    <ui:NavigationView x:Name="NavView"
+                     Background="Transparent"
+                     IsVisible="{Binding IsWindowed}"
+                     PaneDisplayMode="Left"
+                     OpenPaneLength="220"
+                     CompactPaneLength="48"
+                     IsBackButtonVisible="False"
+                     IsSettingsVisible="False"
+                     IsPaneVisible="{Binding IsWindowed}"
+                     IsPaneToggleButtonVisible="{Binding IsWindowed}"
+                     AlwaysShowHeader="False"
+                     PaneTitle="桓月的考试助手"
+                     SelectionChanged="NavView_SelectionChanged">
+    <ui:NavigationView.MenuItems>
+      <ui:NavigationViewItem Content="考试主页" Tag="home">
+        <ui:NavigationViewItem.IconSource>
+          <ui:SymbolIconSource Symbol="Home" />
+        </ui:NavigationViewItem.IconSource>
+      </ui:NavigationViewItem>
+      <ui:NavigationViewItem Content="考程安排" Tag="schedule">
+        <ui:NavigationViewItem.IconSource>
+          <ui:SymbolIconSource Symbol="Calendar" />
+        </ui:NavigationViewItem.IconSource>
+      </ui:NavigationViewItem>
+      <ui:NavigationViewItem Content="设置" Tag="settings">
+        <ui:NavigationViewItem.IconSource>
+          <ui:SymbolIconSource Symbol="Setting" />
+        </ui:NavigationViewItem.IconSource>
+      </ui:NavigationViewItem>
+      <ui:NavigationViewItem Content="调试控制台"
+                             Tag="debug"
+                             IsVisible="{Binding Settings.DebugModeEnabled}">
+        <ui:NavigationViewItem.IconSource>
+          <ui:SymbolIconSource Symbol="Repair" />
+        </ui:NavigationViewItem.IconSource>
+      </ui:NavigationViewItem>
+    </ui:NavigationView.MenuItems>
+
+    <ContentControl x:Name="ContentHost">
+      <Grid>
+        <ContentControl IsVisible="{Binding IsHomeSelected}">
+          <views:HomeView DataContext="{Binding Home}" />
+        </ContentControl>
+        <ContentControl IsVisible="{Binding IsScheduleSelected}">
+          <views:ScheduleView DataContext="{Binding Schedule}" />
+        </ContentControl>
+        <ContentControl IsVisible="{Binding IsDebugSelected}">
+          <views:DebugView DataContext="{Binding Debug}" />
+        </ContentControl>
+      </Grid>
+      </ContentControl>
+    </ui:NavigationView>
+
+    <!-- 页面内的编辑弹窗出现时，同时压暗左侧导航栏，保持模态观感 -->
+    <Border Width="220"
+            HorizontalAlignment="Left"
+            Background="#99000000"
+            IsVisible="{Binding Home.IsWindowEditing}" />
+
+    <views:HomeView DataContext="{Binding Home}"
+                    IsVisible="{Binding IsFullscreen}" />
+  </Grid>
+</Window>

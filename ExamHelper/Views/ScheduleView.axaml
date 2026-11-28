@@ -1,0 +1,455 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:ExamHelper.ViewModels"
+             xmlns:fa="using:FluentAvalonia.UI.Controls"
+             x:Class="ExamHelper.Views.ScheduleView"
+             x:DataType="vm:ScheduleViewModel"
+             mc:Ignorable="d"
+             d:DesignWidth="1300"
+             d:DesignHeight="820">
+
+  <Grid Margin="24,20,24,20" RowDefinitions="Auto,Auto,*">
+    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,16">
+      <StackPanel Spacing="3">
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <fa:SymbolIcon Symbol="Calendar" FontSize="22" VerticalAlignment="Center" />
+          <TextBlock Text="考程安排"
+                     FontSize="24"
+                     FontWeight="Bold"
+                     Foreground="{DynamicResource AppTextPrimaryBrush}" />
+        </StackPanel>
+        <TextBlock Text="编排考试、考间休息与自习复习；自动轮换可在下方开启或暂停。"
+                   FontSize="12"
+                   Margin="34,0,0,0"
+                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+      </StackPanel>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10"
+                  VerticalAlignment="Center"
+                  IsVisible="{Binding ShowTomorrowControls}">
+        <Border Classes="chip"
+                Background="{DynamicResource AppAccentSoftBrush}"
+                VerticalAlignment="Center"
+                Padding="13,7">
+          <StackPanel Orientation="Horizontal" Spacing="7">
+            <TextBlock Classes="glyph" FontSize="12" Text="&#xE787;"
+                       Foreground="{DynamicResource AppAccentTextBrush}" />
+            <TextBlock Text="{Binding TomorrowPreviewText}" FontSize="12.5"
+                       Foreground="{DynamicResource AppAccentTextBrush}" />
+          </StackPanel>
+        </Border>
+        <Button Classes="ghost" Command="{Binding PromptTomorrowCommand}">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock Classes="glyph" Text="&#xE787;" FontSize="14" />
+            <TextBlock Text="安排明日考程" />
+          </StackPanel>
+        </Button>
+      </StackPanel>
+    </Grid>
+
+    <Border Grid.Row="1" Classes="card" Padding="16,10" Margin="0,0,0,12">
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="11">
+        <fa:SymbolIcon Symbol="Calendar" FontSize="17"
+                       Foreground="{DynamicResource AppAccentTextBrush}"
+                       VerticalAlignment="Center" />
+        <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+          <TextBlock Text="自动考程安排"
+                     FontSize="13"
+                     FontWeight="SemiBold"
+                     Foreground="{DynamicResource AppTextPrimaryBrush}" />
+          <TextBlock Text="{Binding AutoScheduleDescription}"
+                     FontSize="11"
+                     Foreground="{DynamicResource AppTextSecondaryBrush}"
+                     TextWrapping="Wrap" />
+        </StackPanel>
+        <ToggleSwitch Grid.Column="2"
+                      IsChecked="{Binding AutoScheduleEnabled, Mode=TwoWay}"
+                      OnContent=""
+                      OffContent=""
+                      VerticalAlignment="Center"
+                      ToolTip.Tip="启用后自动轮换考程日、显示今日环节，并在晚间提醒确认明天考程" />
+      </Grid>
+    </Border>
+
+    <Grid Grid.Row="2" ColumnDefinitions="268,14,*,14,322">
+      <!-- 考程日列表 -->
+      <Border Grid.Column="0" Classes="card" Padding="16,17">
+        <Grid RowDefinitions="Auto,*,Auto">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Spacing="3">
+              <TextBlock Text="考程日" Classes="sectionTitle" />
+              <TextBlock Text="{Binding DayCountText}" FontSize="11.5" Classes="tertiary" />
+            </StackPanel>
+            <Button Grid.Column="1" Classes="icon" Command="{Binding AddDayCommand}"
+                    ToolTip.Tip="添加考程日">
+              <TextBlock Classes="glyph" Text="&#xE710;" FontSize="15" />
+            </Button>
+          </Grid>
+
+          <ScrollViewer Grid.Row="1" Margin="0,14,0,12" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <ItemsControl ItemsSource="{Binding Days}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:ScheduleDayViewModel">
+                  <Button Classes="day"
+                          Classes.selected="{Binding IsSelected}"
+                          Command="{Binding SelectCommand}">
+                    <Grid RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="*,Auto">
+                      <TextBlock Text="{Binding OrdinalText}"
+                                 FontSize="10.5"
+                                 FontWeight="SemiBold"
+                                 Foreground="{DynamicResource AppTextTertiaryBrush}"
+                                 LetterSpacing="0.8" />
+                      <Border Grid.Column="1"
+                              IsVisible="{Binding IsToday}"
+                              Background="{DynamicResource AppAccentBrush}"
+                              CornerRadius="999"
+                              Padding="7,2">
+                        <TextBlock Text="今日" FontSize="10" Foreground="White" />
+                      </Border>
+                      <TextBlock Grid.Row="1"
+                                 Text="{Binding Name}"
+                                 FontSize="16.5"
+                                 FontWeight="SemiBold"
+                                 Foreground="{DynamicResource AppTextPrimaryBrush}"
+                                 Margin="0,5,0,4"
+                                 TextTrimming="CharacterEllipsis" />
+                      <TextBlock Grid.Row="2"
+                                 Text="{Binding SummaryText}"
+                                 FontSize="11.5"
+                                 Foreground="{DynamicResource AppTextSecondaryBrush}"
+                                 TextTrimming="CharacterEllipsis" />
+                    </Grid>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+
+          <Border Grid.Row="2"
+                  Background="{DynamicResource AppInputBrush}"
+                  CornerRadius="10"
+                  Padding="12,10">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Classes="glyph" Text="&#xE8F1;" FontSize="12"
+                         Foreground="{DynamicResource AppTextTertiaryBrush}" />
+              <TextBlock Text="考程日按列表顺序循环交替"
+                         FontSize="11.5" Classes="tertiary" />
+            </StackPanel>
+          </Border>
+        </Grid>
+      </Border>
+
+      <!-- 当日环节 -->
+      <Border Grid.Column="2" Classes="card" Padding="20,18">
+        <Grid RowDefinitions="Auto,Auto,*">
+          <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto">
+            <StackPanel Spacing="6">
+              <TextBox Classes="dayName"
+                       Text="{Binding SelectedDayName, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
+                       Watermark="考程日名称" />
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Border Classes="chip" Padding="8,3"
+                        Background="{DynamicResource AppAccentSoftBrush}"
+                        IsVisible="{Binding IsSelectedDayToday}">
+                  <TextBlock Text="今天正在使用" FontSize="10.5"
+                             Foreground="{DynamicResource AppAccentTextBrush}" />
+                </Border>
+                <TextBlock Text="{Binding SelectedDaySummary}" FontSize="11.5" Classes="tertiary"
+                           VerticalAlignment="Center" />
+              </StackPanel>
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2"
+                        VerticalAlignment="Top">
+              <Button Classes="icon" Command="{Binding SortSegmentsCommand}"
+                      ToolTip.Tip="按开始时间重新排序">
+                <TextBlock Classes="glyph" Text="&#xE8CB;" FontSize="13" />
+              </Button>
+              <Button Classes="icon" Command="{Binding MoveDayUpCommand}"
+                      IsEnabled="{Binding CanMoveDayUp}" ToolTip.Tip="上移考程日">
+                <TextBlock Classes="glyph" Text="&#xE70E;" FontSize="13" />
+              </Button>
+              <Button Classes="icon" Command="{Binding MoveDayDownCommand}"
+                      IsEnabled="{Binding CanMoveDayDown}" ToolTip.Tip="下移考程日">
+                <TextBlock Classes="glyph" Text="&#xE70D;" FontSize="13" />
+              </Button>
+              <Button Classes="icon" Command="{Binding DeleteDayCommand}"
+                      IsEnabled="{Binding CanDeleteDay}" ToolTip.Tip="删除当前考程日">
+                <TextBlock Classes="glyph" Text="&#xE74D;" FontSize="13" />
+              </Button>
+            </StackPanel>
+
+            <Border Grid.Row="1" Grid.ColumnSpan="2" Height="1"
+                    Background="{DynamicResource AppDividerBrush}"
+                    Margin="0,15,0,12" />
+          </Grid>
+
+          <WrapPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,12">
+            <Button Classes="ghost" Command="{Binding AddExamCommand}"
+                    Padding="9,7" Margin="0,0,5,0">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <TextBlock Classes="glyph" Text="&#xE710;" FontSize="12"
+                           Foreground="{DynamicResource AppAccentTextBrush}" />
+                <TextBlock Text="考试" FontSize="12.5" />
+              </StackPanel>
+            </Button>
+            <Button Classes="ghost" Command="{Binding AddBreakCommand}"
+                    Padding="9,7" Margin="0,0,5,0">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <TextBlock Classes="glyph" Text="&#xE710;" FontSize="12"
+                           Foreground="#F59E0B" />
+                <TextBlock Text="考间" FontSize="12.5" />
+              </StackPanel>
+            </Button>
+            <Button Classes="ghost" Command="{Binding AddStudyCommand}"
+                    Padding="9,7" Margin="0,0,5,0">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <TextBlock Classes="glyph" Text="&#xE710;" FontSize="12"
+                           Foreground="#10B981" />
+                <TextBlock Text="自习复习" FontSize="12.5" />
+              </StackPanel>
+            </Button>
+          </WrapPanel>
+
+          <Grid Grid.Row="2">
+            <ScrollViewer IsVisible="{Binding HasSegmentsInSelectedDay}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+              <ItemsControl ItemsSource="{Binding SelectedDay.Segments}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:ScheduleSegmentViewModel">
+                    <Border Classes="segmentCard" Classes.selected="{Binding IsSelected}">
+                      <Grid ColumnDefinitions="5,*,Auto">
+                        <Border Background="{Binding KindBrush}"
+                                Width="4"
+                                CornerRadius="2"
+                                Margin="0,4,0,4"
+                                HorizontalAlignment="Left" />
+
+                        <Button Grid.Column="1" Classes="segmentMain"
+                                Command="{Binding SelectCommand}">
+                          <Grid RowDefinitions="Auto,Auto,Auto" Margin="14,11,8,11">
+                            <StackPanel Orientation="Horizontal" Spacing="9">
+                              <TextBlock Text="{Binding TimeRangeText}"
+                                         FontSize="13.5"
+                                         FontWeight="SemiBold"
+                                         Foreground="{DynamicResource AppTextPrimaryBrush}" />
+                              <Border Background="{Binding KindSoftBrush}"
+                                      CornerRadius="999"
+                                      Padding="8,2">
+                                <TextBlock Text="{Binding KindLabel}"
+                                           FontSize="10.5"
+                                           FontWeight="SemiBold"
+                                           Foreground="{Binding KindBrush}" />
+                              </Border>
+                              <Border IsVisible="{Binding HasTimeError}"
+                                      Background="{DynamicResource AppDangerSoftBrush}"
+                                      CornerRadius="999"
+                                      Padding="8,2">
+                                <TextBlock Text="时间有误" FontSize="10.5"
+                                           Foreground="{DynamicResource AppDangerBrush}" />
+                              </Border>
+                            </StackPanel>
+                            <TextBlock Grid.Row="1"
+                                       Text="{Binding DisplayName}"
+                                       FontSize="16.5"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource AppTextPrimaryBrush}"
+                                       Margin="0,4,0,0"
+                                       TextTrimming="CharacterEllipsis" />
+                            <TextBlock Grid.Row="2"
+                                       IsVisible="{Binding HasNote}"
+                                       Text="{Binding Note}"
+                                       FontSize="11.5"
+                                       Foreground="{DynamicResource AppTextSecondaryBrush}"
+                                       Margin="0,3,0,0"
+                                       TextWrapping="Wrap"
+                                       MaxLines="2"
+                                       TextTrimming="CharacterEllipsis" />
+                          </Grid>
+                        </Button>
+
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="0"
+                                    VerticalAlignment="Center" Margin="0,0,8,0">
+                          <Button Classes="icon" Command="{Binding MoveUpCommand}"
+                                  Width="28" Height="28" ToolTip.Tip="上移">
+                            <TextBlock Classes="glyph" Text="&#xE70E;" FontSize="11" />
+                          </Button>
+                          <Button Classes="icon" Command="{Binding MoveDownCommand}"
+                                  Width="28" Height="28" ToolTip.Tip="下移">
+                            <TextBlock Classes="glyph" Text="&#xE70D;" FontSize="11" />
+                          </Button>
+                          <Button Classes="icon" Command="{Binding DeleteCommand}"
+                                  Width="28" Height="28" ToolTip.Tip="删除环节">
+                            <TextBlock Classes="glyph" Text="&#xE74D;" FontSize="11" />
+                          </Button>
+                        </StackPanel>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+
+            <StackPanel IsVisible="{Binding HasNoSegmentsInSelectedDay}"
+                        VerticalAlignment="Center"
+                        HorizontalAlignment="Center"
+                        Spacing="12">
+              <Border Width="60" Height="60" CornerRadius="18"
+                      Background="{DynamicResource AppAccentSoftBrush}"
+                      HorizontalAlignment="Center">
+                <TextBlock Classes="glyphLarge" Text="&#xE787;" FontSize="25"
+                           Foreground="{DynamicResource AppAccentTextBrush}"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <TextBlock Text="这一天还没有安排"
+                         FontSize="16"
+                         FontWeight="SemiBold"
+                         Foreground="{DynamicResource AppTextPrimaryBrush}"
+                         HorizontalAlignment="Center" />
+              <TextBlock Text="从上方添加考试、考间或自习复习环节"
+                         FontSize="12"
+                         Classes="tertiary"
+                         HorizontalAlignment="Center" />
+            </StackPanel>
+          </Grid>
+        </Grid>
+      </Border>
+
+      <!-- 环节设置 -->
+      <Border Grid.Column="4" Classes="card" Padding="20,18">
+        <Grid RowDefinitions="Auto,*">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Spacing="3">
+              <TextBlock Text="环节设置" Classes="sectionTitle" />
+              <TextBlock Text="{Binding SelectedDayExamSummary}" FontSize="11.5" Classes="tertiary"
+                         TextTrimming="CharacterEllipsis" MaxWidth="255" />
+            </StackPanel>
+            <Border Grid.Column="1" Classes="chip" Padding="8,3" VerticalAlignment="Top">
+              <TextBlock Text="自动保存" FontSize="10" Classes="tertiary" />
+            </Border>
+          </Grid>
+
+          <Grid Grid.Row="1" Margin="0,14,0,0">
+            <ContentControl Content="{Binding SelectedSegment}"
+                            IsVisible="{Binding HasSelectedSegment}">
+              <ContentControl.ContentTemplate>
+                <DataTemplate x:DataType="vm:ScheduleSegmentViewModel">
+                  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Spacing="15">
+                      <StackPanel Spacing="6">
+                        <TextBlock Text="环节类型" FontSize="12"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource AppTextSecondaryBrush}" />
+                        <ComboBox SelectedIndex="{Binding TypeIndex, Mode=TwoWay}"
+                                  HorizontalAlignment="Stretch">
+                          <ComboBoxItem Content="考试" />
+                          <ComboBoxItem Content="考间休息" />
+                          <ComboBoxItem Content="自习复习" />
+                        </ComboBox>
+                      </StackPanel>
+
+                      <StackPanel Spacing="6">
+                        <TextBlock Text="{Binding NameLabel}" FontSize="12"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource AppTextSecondaryBrush}" />
+                        <TextBox Text="{Binding Name, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
+                                 Watermark="填写名称或考试科目" />
+                      </StackPanel>
+
+                      <Grid ColumnDefinitions="46,*" RowDefinitions="Auto,Auto" RowSpacing="9">
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="开始" FontSize="12"
+                                   FontWeight="SemiBold"
+                                   VerticalAlignment="Center"
+                                   Foreground="{DynamicResource AppTextSecondaryBrush}" />
+                        <TimePicker Grid.Row="0" Grid.Column="1"
+                                    ClockIdentifier="24HourClock"
+                                    SelectedTime="{Binding StartTime, Mode=TwoWay}"
+                                    FontSize="14"
+                                    HorizontalAlignment="Stretch" />
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="结束" FontSize="12"
+                                   FontWeight="SemiBold"
+                                   VerticalAlignment="Center"
+                                   Foreground="{DynamicResource AppTextSecondaryBrush}" />
+                        <TimePicker Grid.Row="1" Grid.Column="1"
+                                    ClockIdentifier="24HourClock"
+                                    SelectedTime="{Binding EndTime, Mode=TwoWay}"
+                                    FontSize="14"
+                                    HorizontalAlignment="Stretch" />
+                      </Grid>
+
+                      <Border IsVisible="{Binding HasTimeError}"
+                              Background="{DynamicResource AppDangerSoftBrush}"
+                              CornerRadius="9"
+                              Padding="11,8">
+                        <TextBlock Text="结束时间必须晚于开始时间"
+                                   FontSize="11.5"
+                                   Foreground="{DynamicResource AppDangerBrush}"
+                                   TextWrapping="Wrap" />
+                      </Border>
+
+                      <Border Background="{DynamicResource AppInputBrush}"
+                              CornerRadius="10"
+                              Padding="12,10">
+                        <Grid ColumnDefinitions="Auto,*">
+                          <TextBlock Text="时长" FontSize="11.5" Classes="tertiary" />
+                          <TextBlock Grid.Column="1" Text="{Binding DurationText}"
+                                     FontSize="11.5"
+                                     FontWeight="SemiBold"
+                                     Foreground="{DynamicResource AppTextSecondaryBrush}"
+                                     HorizontalAlignment="Right" />
+                        </Grid>
+                      </Border>
+
+                      <StackPanel Spacing="6">
+                        <TextBlock Text="备注（可选）" FontSize="12"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource AppTextSecondaryBrush}" />
+                        <TextBox Text="{Binding Note, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
+                                 Watermark="例如：闭卷、听力、需带计算器"
+                                 AcceptsReturn="True"
+                                 TextWrapping="Wrap"
+                                 Height="72"
+                                 VerticalContentAlignment="Top" />
+                      </StackPanel>
+
+                      <Border Height="1" Background="{DynamicResource AppDividerBrush}" />
+
+                      <Button Classes="ghost"
+                              Command="{Binding DeleteCommand}"
+                              HorizontalAlignment="Stretch"
+                              Foreground="{DynamicResource AppDangerBrush}">
+                        <StackPanel Orientation="Horizontal" Spacing="7"
+                                    HorizontalAlignment="Center">
+                          <TextBlock Classes="glyph" Text="&#xE74D;" FontSize="13"
+                                     Foreground="{DynamicResource AppDangerBrush}" />
+                          <TextBlock Text="删除此环节" />
+                        </StackPanel>
+                      </Button>
+                    </StackPanel>
+                  </ScrollViewer>
+                </DataTemplate>
+              </ContentControl.ContentTemplate>
+            </ContentControl>
+
+            <StackPanel IsVisible="{Binding HasNoSelectedSegment}"
+                        VerticalAlignment="Center"
+                        HorizontalAlignment="Center"
+                        Spacing="10">
+              <Border Width="54" Height="54" CornerRadius="16"
+                      Background="{DynamicResource AppChipBrush}"
+                      HorizontalAlignment="Center">
+                <TextBlock Classes="glyphLarge" Text="&#xE70F;" FontSize="22"
+                           Foreground="{DynamicResource AppTextTertiaryBrush}"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <TextBlock Text="选择一个环节进行编辑"
+                         FontSize="13"
+                         Classes="secondary"
+                         HorizontalAlignment="Center" />
+            </StackPanel>
+          </Grid>
+        </Grid>
+      </Border>
+    </Grid>
+  </Grid>
+</UserControl>

@@ -1,0 +1,612 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:ExamHelper.ViewModels"
+             xmlns:fa="using:FluentAvalonia.UI.Controls"
+             xmlns:controls="using:ExamHelper.Controls"
+             x:Class="ExamHelper.Views.HomeView"
+             x:DataType="vm:HomeViewModel"
+             mc:Ignorable="d"
+             d:DesignWidth="1200"
+             d:DesignHeight="800">
+
+  <Grid ClipToBounds="True">
+    <!-- 普通窗口布局 -->
+    <Grid IsVisible="{Binding IsWindowed}"
+          RowDefinitions="Auto,*"
+          Margin="24,20,24,20">
+      <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,16">
+        <StackPanel Spacing="3">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <fa:SymbolIcon Symbol="Home" FontSize="22" VerticalAlignment="Center" />
+            <TextBlock Text="考试主页"
+                       FontSize="24"
+                       FontWeight="Bold"
+                       Foreground="{DynamicResource AppTextPrimaryBrush}" />
+          </StackPanel>
+          <TextBlock Text="查看当前时间与考试信息"
+                     FontSize="12"
+                     Margin="34,0,0,0"
+                     Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+        </StackPanel>
+        <StackPanel Grid.Column="1"
+                    Orientation="Horizontal"
+                    Spacing="8"
+                    VerticalAlignment="Top">
+          <Button Classes="ghost" Command="{Binding BeginEditCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <fa:SymbolIcon Symbol="Edit" FontSize="13" />
+              <TextBlock Text="编辑考试信息" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <Button Classes="primary" Command="{Binding ToggleFullscreenCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <fa:SymbolIcon Symbol="FullScreen" FontSize="13" Foreground="White" />
+              <TextBlock Text="全屏显示" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </Grid>
+
+      <ScrollViewer Grid.Row="1"
+                    VerticalScrollBarVisibility="Auto"
+                    HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Spacing="12" Margin="0,0,2,0">
+          <Grid ColumnDefinitions="2*,*" ColumnSpacing="12">
+            <!-- 当前时间 -->
+            <Border Grid.Column="0"
+                    Classes="card"
+                    Padding="24"
+                    MinHeight="360">
+              <Grid RowDefinitions="Auto,*,Auto">
+                <Grid ColumnDefinitions="*,Auto">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <fa:SymbolIcon Symbol="Clock" FontSize="15"
+                                   Foreground="{DynamicResource AppTextSecondaryBrush}"
+                                   VerticalAlignment="Center" />
+                    <TextBlock Text="当前时间"
+                               FontSize="14"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource AppTextPrimaryBrush}" />
+                  </StackPanel>
+                  <Border Grid.Column="1" Classes="chip">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <fa:SymbolIcon Symbol="Globe" FontSize="11"
+                                     Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                      <TextBlock Text="{Binding TimeZoneName}" FontSize="11"
+                                 Foreground="{DynamicResource AppTextSecondaryBrush}" />
+                      <TextBlock Text="{Binding TimeZoneOffset}" FontSize="11"
+                                 Foreground="{DynamicResource AppTextTertiaryBrush}" />
+                    </StackPanel>
+                  </Border>
+                </Grid>
+
+                <StackPanel Grid.Row="1" VerticalAlignment="Center" Spacing="6">
+                  <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom">
+                    <TextBlock Text="{Binding ClockTime}"
+                               FontSize="92"
+                               FontWeight="Light"
+                               LineHeight="96"
+                               Foreground="{DynamicResource AppTextPrimaryBrush}" />
+                    <TextBlock Text="{Binding ClockSeconds}"
+                               IsVisible="{Binding ShowSeconds}"
+                               FontSize="28"
+                               FontWeight="Light"
+                               Foreground="{DynamicResource AppTextTertiaryBrush}"
+                               Margin="5,0,0,18" />
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="14">
+                    <TextBlock Text="{Binding DateText}"
+                               FontSize="16"
+                               Foreground="{DynamicResource AppTextPrimaryBrush}" />
+                    <TextBlock Text="{Binding WeekdayText}"
+                               FontSize="16"
+                               Foreground="{DynamicResource AppTextSecondaryBrush}" />
+                  </StackPanel>
+                </StackPanel>
+
+                <Grid Grid.Row="2">
+                  <Border IsVisible="{Binding HasCountdown}"
+                          Background="{DynamicResource AppAccentSoftBrush}"
+                          CornerRadius="4"
+                          Padding="10,6"
+                          HorizontalAlignment="Left">
+                    <StackPanel Orientation="Horizontal" Spacing="7">
+                      <fa:SymbolIcon Symbol="Clock" FontSize="12"
+                                     Foreground="{DynamicResource AppAccentTextBrush}" />
+                      <TextBlock Text="{Binding CountdownText}"
+                                 FontSize="12"
+                                 FontWeight="SemiBold"
+                                 Foreground="{DynamicResource AppAccentTextBrush}" />
+                    </StackPanel>
+                  </Border>
+                  <TextBlock IsVisible="{Binding !HasCountdown}"
+                             Text="设置考试时间后，这里会显示开考倒计时"
+                             FontSize="12"
+                             Foreground="{DynamicResource AppTextTertiaryBrush}" />
+                </Grid>
+              </Grid>
+            </Border>
+
+            <StackPanel Grid.Column="1" Spacing="12">
+              <!-- 本场考试 -->
+              <Border Classes="card" Padding="20">
+                <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="本场考试"
+                               FontSize="14"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource AppTextPrimaryBrush}" />
+                    <Button Grid.Column="1" Classes="icon"
+                            Command="{Binding BeginEditCommand}"
+                            ToolTip.Tip="编辑考试信息">
+                      <fa:SymbolIcon Symbol="Edit" FontSize="13" />
+                    </Button>
+                  </Grid>
+
+                  <TextBlock Grid.Row="1"
+                             Text="{Binding ExamSubject}"
+                             FontSize="28"
+                             FontWeight="SemiBold"
+                             Foreground="{DynamicResource AppTextPrimaryBrush}"
+                             Margin="0,4,0,10"
+                             TextTrimming="CharacterEllipsis" />
+                  <Border Grid.Row="2" Height="1"
+                          Background="{DynamicResource AppDividerBrush}"
+                          Margin="0,0,0,12" />
+                  <StackPanel Grid.Row="3" Spacing="3">
+                    <TextBlock Text="考试时间"
+                               FontSize="11"
+                               Foreground="{DynamicResource AppTextTertiaryBrush}" />
+                    <TextBlock Text="{Binding ExamTimeDisplay}"
+                               FontSize="13"
+                               Foreground="{DynamicResource AppTextPrimaryBrush}"
+                               TextWrapping="Wrap" />
+                  </StackPanel>
+                  <StackPanel Grid.Row="4" Spacing="5" Margin="0,12,0,0">
+                    <TextBlock Text="今日考程"
+                               FontSize="11"
+                               Foreground="{DynamicResource AppTextTertiaryBrush}" />
+                    <ComboBox ItemsSource="{Binding TodayScheduleChoices}"
+                              SelectedItem="{Binding SelectedTodayScheduleChoice, Mode=TwoWay}"
+                              HorizontalAlignment="Stretch"
+                              FontSize="12.5">
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:TodayScheduleChoice">
+                          <TextBlock Text="{Binding DisplayName}" />
+                        </DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <TextBlock Text="可手动调整今日考程，仅对今天生效"
+                               FontSize="10"
+                               Foreground="{DynamicResource AppTextTertiaryBrush}" />
+                  </StackPanel>
+
+                  <Button Grid.Row="5"
+                          Classes="ghost"
+                          Command="{Binding ResetExamInfoCommand}"
+                          HorizontalAlignment="Stretch"
+                          Margin="0,14,0,0">
+                    <StackPanel Orientation="Horizontal" Spacing="7"
+                                HorizontalAlignment="Center">
+                      <fa:SymbolIcon Symbol="Refresh" FontSize="13" />
+                      <TextBlock Text="重置当前考试信息为考程" />
+                    </StackPanel>
+                  </Button>
+
+                  <TextBlock Grid.Row="6"
+                             IsVisible="{Binding HasResetExamInfoMessage}"
+                             Text="{Binding ResetExamInfoMessage}"
+                             FontSize="10.5"
+                             Foreground="{DynamicResource AppTextTertiaryBrush}"
+                             TextWrapping="Wrap"
+                             Margin="0,6,0,0" />
+                </Grid>
+              </Border>
+
+              <!-- 页数 -->
+              <Border Classes="card" Padding="20"
+                      IsVisible="{Binding ShowPaperCounts}">
+                <StackPanel Spacing="10">
+                  <TextBlock Text="张数设置"
+                             FontSize="14"
+                             FontWeight="SemiBold"
+                             Foreground="{DynamicResource AppTextPrimaryBrush}" />
+                  <Grid ColumnDefinitions="*,1,*" ColumnSpacing="14">
+                    <StackPanel Grid.Column="0" Spacing="5">
+                      <TextBlock Text="试卷共"
+                                 FontSize="11"
+                                 Foreground="{DynamicResource AppTextTertiaryBrush}" />
+                      <StackPanel Orientation="Horizontal" Spacing="4">
+                        <fa:NumberBox Classes="pageNumber"
+                                      Value="{Binding PaperPages, Mode=TwoWay}" />
+                        <TextBlock Text="张" FontSize="13" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource AppTextSecondaryBrush}" />
+                      </StackPanel>
+                    </StackPanel>
+                    <Border Grid.Column="1" Width="1"
+                            Background="{DynamicResource AppDividerBrush}"
+                            Margin="0,0,0,2" />
+                    <StackPanel Grid.Column="2" Spacing="5">
+                      <TextBlock Text="答题卡共"
+                                 FontSize="11"
+                                 Foreground="{DynamicResource AppTextTertiaryBrush}" />
+                      <StackPanel Orientation="Horizontal" Spacing="4">
+                        <fa:NumberBox Classes="pageNumber"
+                                      Value="{Binding AnswerSheetPages, Mode=TwoWay}" />
+                        <TextBlock Text="张" FontSize="13" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource AppTextSecondaryBrush}" />
+                      </StackPanel>
+                    </StackPanel>
+                  </Grid>
+                  <TextBlock Text="点击数字即可直接修改，修改后自动保存"
+                             FontSize="11"
+                             Foreground="{DynamicResource AppTextTertiaryBrush}" />
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </Grid>
+
+          <!-- 当前环节 -->
+          <Border Classes="card" Padding="16,12">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+              <fa:SymbolIcon Symbol="Calendar" FontSize="15"
+                             Foreground="{DynamicResource AppAccentTextBrush}"
+                             VerticalAlignment="Center" />
+              <StackPanel Grid.Column="1" Spacing="2">
+                <TextBlock Text="{Binding TodayScheduleLine}"
+                           FontSize="11"
+                           Foreground="{DynamicResource AppTextTertiaryBrush}" />
+                <TextBlock Text="{Binding CurrentSegmentLine}"
+                           FontSize="12.5"
+                           FontWeight="Medium"
+                           Foreground="{DynamicResource AppTextPrimaryBrush}"
+                           TextWrapping="Wrap" />
+                <TextBlock Text="以上为考程自动状态；大屏考试信息以「编辑考试信息」为准"
+                           FontSize="11"
+                           Foreground="{DynamicResource AppTextTertiaryBrush}" />
+              </StackPanel>
+            </Grid>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+
+    <!-- 全屏投影布局 -->
+    <Grid IsVisible="{Binding IsFullscreen}" ClipToBounds="True">
+      <Viewbox Stretch="Uniform">
+        <Grid Width="1600" Height="900">
+          <Grid Margin="64,48,64,48" RowDefinitions="Auto,*,Auto">
+            <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+              <StackPanel Orientation="Horizontal" Spacing="15">
+                <Border Width="52" Height="52" CornerRadius="8"
+                        Background="#EAF4FF" ClipToBounds="True"
+                        BorderBrush="#55FFFFFF" BorderThickness="1">
+                  <Image Source="/Assets/app.png" Stretch="UniformToFill" />
+                </Border>
+                <StackPanel VerticalAlignment="Center" Spacing="2">
+                  <TextBlock Text="桓月的考试助手" FontSize="18" FontWeight="SemiBold"
+                             Foreground="#F2FFFFFF" />
+                  <TextBlock Text="{Binding TodayScheduleLine}" FontSize="12.5"
+                             Foreground="#A6FFFFFF" />
+                </StackPanel>
+              </StackPanel>
+
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8"
+                          VerticalAlignment="Center">
+                <Button Classes="fsGhost" Command="{Binding BeginEditCommand}">
+                  <StackPanel Orientation="Horizontal" Spacing="7">
+                    <fa:SymbolIcon Symbol="Edit" FontSize="13" />
+                    <TextBlock Text="编辑信息" />
+                  </StackPanel>
+                </Button>
+                <Button Classes="fsGhost" Command="{Binding ToggleFullscreenCommand}">
+                  <StackPanel Orientation="Horizontal" Spacing="7">
+                    <fa:SymbolIcon Symbol="BackToWindow" FontSize="13" />
+                    <TextBlock Text="退出全屏" />
+                  </StackPanel>
+                </Button>
+              </StackPanel>
+            </Grid>
+
+            <StackPanel Grid.Row="1" Width="1400"
+                        VerticalAlignment="Center" HorizontalAlignment="Center">
+              <StackPanel Orientation="Horizontal" Spacing="8"
+                          HorizontalAlignment="Center">
+                <fa:SymbolIcon Symbol="Globe" FontSize="14" Foreground="#8FFFFFFF" />
+                <TextBlock Text="{Binding TimeZoneName}" FontSize="16"
+                           Foreground="#B8FFFFFF" />
+                <TextBlock Text="{Binding TimeZoneOffset}" FontSize="16"
+                           Foreground="#73FFFFFF" />
+              </StackPanel>
+
+              <Grid Height="260" HorizontalAlignment="Stretch" Margin="0,4,0,0">
+                <!-- 正常时间 -->
+                <StackPanel IsVisible="{Binding IsNormalClockVisible}"
+                            VerticalAlignment="Center" HorizontalAlignment="Center">
+                  <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom"
+                              HorizontalAlignment="Center">
+                    <TextBlock Text="{Binding ClockTime}"
+                               FontSize="184"
+                               FontWeight="Light"
+                               LineHeight="190"
+                               Foreground="White" />
+                    <TextBlock Text="{Binding ClockSeconds}"
+                               IsVisible="{Binding ShowSeconds}"
+                               FontSize="58"
+                               FontWeight="Light"
+                               Foreground="#80FFFFFF"
+                               Margin="8,0,0,31" />
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="18"
+                              HorizontalAlignment="Center" Margin="0,2,0,0">
+                    <TextBlock Text="{Binding DateText}" FontSize="30"
+                               Foreground="#E6FFFFFF" />
+                    <TextBlock Text="{Binding WeekdayText}" FontSize="30"
+                               Foreground="#9EFFFFFF" />
+                  </StackPanel>
+                </StackPanel>
+
+                <!-- 滚动播报，播报期间当前时间隐藏 -->
+                <StackPanel IsVisible="{Binding IsBroadcasting}"
+                            VerticalAlignment="Center" HorizontalAlignment="Stretch"
+                            Spacing="10">
+                  <StackPanel Orientation="Horizontal" Spacing="8"
+                              HorizontalAlignment="Center">
+                    <Border Width="22" Height="3" CornerRadius="2"
+                            Background="#7DD3FF" VerticalAlignment="Center" />
+                    <TextBlock Text="考试指令" FontSize="17" FontWeight="SemiBold"
+                               Foreground="#B8FFFFFF" LetterSpacing="1" />
+                    <Border Width="22" Height="3" CornerRadius="2"
+                            Background="#7DD3FF" VerticalAlignment="Center" />
+                  </StackPanel>
+                  <Border Height="120"
+                          Background="#1FFFFFFF"
+                          BorderBrush="#33FFFFFF"
+                          BorderThickness="1"
+                          CornerRadius="8"
+                          ClipToBounds="True">
+                    <controls:ScrollingBanner Text="{Binding BroadcastText}"
+                                              IsActive="{Binding IsBroadcasting}"
+                                              Revision="{Binding BroadcastRevision}" />
+                  </Border>
+                </StackPanel>
+
+                <!-- 结束前 15 分钟之后：当前时间变为考试结束倒计时 -->
+                <StackPanel IsVisible="{Binding ShowEndCountdown}"
+                            VerticalAlignment="Center" HorizontalAlignment="Center"
+                            Spacing="4">
+                  <TextBlock Text="距离考试结束" FontSize="22"
+                             HorizontalAlignment="Center" Foreground="#B8FFFFFF" />
+                  <TextBlock Text="{Binding EndCountdownText}"
+                             FontSize="156"
+                             FontWeight="Light"
+                             HorizontalAlignment="Center"
+                             Foreground="White" />
+                  <TextBlock Text="请注意掌握时间" FontSize="17"
+                             HorizontalAlignment="Center" Foreground="#8FFFFFFF" />
+                </StackPanel>
+              </Grid>
+
+              <Border Height="1" Width="720" Background="#33FFFFFF"
+                      HorizontalAlignment="Center" Margin="0,4,0,26" />
+
+              <TextBlock Text="{Binding FullscreenSubjectText}"
+                         FontSize="54"
+                         FontWeight="SemiBold"
+                         Foreground="White"
+                         HorizontalAlignment="Center"
+                         TextAlignment="Center"
+                         TextWrapping="Wrap" />
+              <TextBlock Text="{Binding FullscreenSessionText}"
+                         FontSize="24"
+                         Foreground="#C7FFFFFF"
+                         HorizontalAlignment="Center"
+                         Margin="0,8,0,0" />
+
+              <Border IsVisible="{Binding ShowFullscreenCountdown}"
+                      Background="#1FFFFFFF"
+                      BorderBrush="#30FFFFFF"
+                      BorderThickness="1"
+                      CornerRadius="4"
+                      Padding="14,7"
+                      HorizontalAlignment="Center"
+                      Margin="0,16,0,0">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <fa:SymbolIcon Symbol="Clock" FontSize="13" Foreground="#C7FFFFFF" />
+                  <TextBlock Text="{Binding FullscreenNextCountdownText}" FontSize="14"
+                             Foreground="#E6FFFFFF" />
+                </StackPanel>
+              </Border>
+
+              <StackPanel Orientation="Horizontal" Spacing="14"
+                          HorizontalAlignment="Center" Margin="0,28,0,0"
+                          IsVisible="{Binding ShowPaperCounts}">
+                <Border Width="330" Height="158" Background="#1AFFFFFF"
+                        BorderBrush="#30FFFFFF" BorderThickness="1"
+                        CornerRadius="8" Padding="22,16">
+                  <Grid RowDefinitions="Auto,*,Auto">
+                    <TextBlock Text="试卷共" FontSize="18" Foreground="#B8FFFFFF" />
+                    <StackPanel Grid.Row="1" Orientation="Horizontal"
+                                VerticalAlignment="Center" HorizontalAlignment="Center">
+                      <TextBox Classes="fsNumber"
+                               Text="{Binding PaperPagesText, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
+                      <TextBlock Text="张" FontSize="26" Foreground="#E6FFFFFF"
+                                 VerticalAlignment="Center" Margin="6,0,0,0" />
+                    </StackPanel>
+                    <TextBlock Grid.Row="2" Text="点击数字编辑" FontSize="12"
+                               Foreground="#73FFFFFF" HorizontalAlignment="Center" />
+                  </Grid>
+                </Border>
+
+                <Border Width="330" Height="158" Background="#1AFFFFFF"
+                        BorderBrush="#30FFFFFF" BorderThickness="1"
+                        CornerRadius="8" Padding="22,16">
+                  <Grid RowDefinitions="Auto,*,Auto">
+                    <TextBlock Text="答题卡共" FontSize="18" Foreground="#B8FFFFFF" />
+                    <StackPanel Grid.Row="1" Orientation="Horizontal"
+                                VerticalAlignment="Center" HorizontalAlignment="Center">
+                      <TextBox Classes="fsNumber"
+                               Text="{Binding AnswerSheetPagesText, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
+                      <TextBlock Text="张" FontSize="26" Foreground="#E6FFFFFF"
+                                 VerticalAlignment="Center" Margin="6,0,0,0" />
+                    </StackPanel>
+                    <TextBlock Grid.Row="2" Text="点击数字编辑" FontSize="12"
+                               Foreground="#73FFFFFF" HorizontalAlignment="Center" />
+                  </Grid>
+                </Border>
+              </StackPanel>
+            </StackPanel>
+
+            <Grid Grid.Row="2" ColumnDefinitions="*,Auto">
+              <TextBlock Text="{Binding FullscreenStatusLine}" FontSize="14"
+                         Foreground="#8FFFFFFF" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1" Text="F11 退出全屏 · Esc 返回"
+                         FontSize="12.5" Foreground="#66FFFFFF" VerticalAlignment="Center" />
+            </Grid>
+          </Grid>
+        </Grid>
+      </Viewbox>
+    </Grid>
+
+    <!-- 编辑考试信息弹窗 -->
+    <Grid IsVisible="{Binding IsEditing}"
+          Panel.ZIndex="50"
+          Background="#99000000">
+      <Border Classes="modalCard"
+              Width="560"
+              HorizontalAlignment="Center"
+              VerticalAlignment="Center">
+        <ScrollViewer MaxHeight="760" VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Spacing="14">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="3">
+                <TextBlock Text="编辑考试信息" FontSize="20" FontWeight="SemiBold"
+                           Foreground="{DynamicResource AppTextPrimaryBrush}" />
+                <TextBlock Text="科目与时间均可留空，页数可直接在主页修改。"
+                           FontSize="12"
+                           Foreground="{DynamicResource AppTextSecondaryBrush}" />
+              </StackPanel>
+              <Button Grid.Column="1" Classes="icon" Command="{Binding CancelEditCommand}"
+                      VerticalAlignment="Top" ToolTip.Tip="关闭">
+                <fa:SymbolIcon Symbol="Cancel" FontSize="13" />
+              </Button>
+            </Grid>
+
+            <StackPanel Spacing="5">
+              <TextBlock Text="考试科目" FontSize="12" FontWeight="Medium"
+                         Foreground="{DynamicResource AppTextSecondaryBrush}" />
+              <TextBox Text="{Binding EditSubject, Mode=TwoWay}"
+                       Watermark="例如：语文（可留空）" />
+            </StackPanel>
+
+            <StackPanel Spacing="5">
+              <TextBlock Text="考试日期" FontSize="12" FontWeight="Medium"
+                         Foreground="{DynamicResource AppTextSecondaryBrush}" />
+              <CalendarDatePicker SelectedDate="{Binding EditExamDate, Mode=TwoWay}"
+                                  Watermark="可不设置"
+                                  HorizontalAlignment="Stretch" />
+            </StackPanel>
+
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+              <StackPanel Grid.Column="0" Spacing="5">
+                <TextBlock Text="开始时间" FontSize="12" FontWeight="Medium"
+                           Foreground="{DynamicResource AppTextSecondaryBrush}" />
+                <TimePicker ClockIdentifier="24HourClock"
+                            SelectedTime="{Binding EditStartTime, Mode=TwoWay}"
+                            FontSize="13"
+                            HorizontalAlignment="Stretch" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Spacing="5">
+                <TextBlock Text="结束时间" FontSize="12" FontWeight="Medium"
+                           Foreground="{DynamicResource AppTextSecondaryBrush}" />
+                <TimePicker ClockIdentifier="24HourClock"
+                            SelectedTime="{Binding EditEndTime, Mode=TwoWay}"
+                            FontSize="13"
+                            HorizontalAlignment="Stretch" />
+              </StackPanel>
+            </Grid>
+
+            <Border IsVisible="{Binding HasEditError}"
+                    Background="{DynamicResource AppDangerSoftBrush}"
+                    CornerRadius="4"
+                    Padding="10,7">
+              <TextBlock Text="{Binding EditError}" FontSize="12"
+                         Foreground="{DynamicResource AppDangerBrush}"
+                         TextWrapping="Wrap" />
+            </Border>
+
+            <Border Height="1" Background="{DynamicResource AppDividerBrush}" />
+
+            <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto">
+              <Button Grid.Column="0" Classes="ghost" Command="{Binding FillFromTodayCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <fa:SymbolIcon Symbol="Calendar" FontSize="12" />
+                  <TextBlock Text="从今日考程填入" />
+                </StackPanel>
+              </Button>
+              <Button Grid.Column="1" Classes="ghost" Content="清除时间"
+                      Command="{Binding ClearExamTimesCommand}" Margin="8,0,0,0" />
+              <Button Grid.Column="3" Classes="ghost" Content="取消"
+                      Command="{Binding CancelEditCommand}" Margin="0,0,8,0" />
+              <Button Grid.Column="4" Classes="primary" Content="保存"
+                      Command="{Binding SaveEditCommand}" />
+            </Grid>
+
+            <TextBlock Text="提示：若填写结束时间，需要晚于开始时间。"
+                       FontSize="11"
+                       Foreground="{DynamicResource AppTextTertiaryBrush}" />
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+    </Grid>
+
+    <!-- 自动考程开启时，主页手动考试信息覆盖预设的确认弹窗 -->
+    <Grid IsVisible="{Binding IsOverrideWarningVisible}"
+          Panel.ZIndex="60"
+          Background="#B3000000">
+      <Border Classes="modalCard"
+              Width="470"
+              HorizontalAlignment="Center"
+              VerticalAlignment="Center">
+        <StackPanel Spacing="14">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Border Width="36" Height="36" CornerRadius="8"
+                    Background="{DynamicResource AppDangerSoftBrush}">
+              <fa:SymbolIcon Symbol="Important" FontSize="17"
+                             Foreground="{DynamicResource AppDangerBrush}"
+                             HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <TextBlock Text="自动考程安排已开启"
+                       FontSize="18"
+                       FontWeight="SemiBold"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource AppTextPrimaryBrush}" />
+          </StackPanel>
+
+          <TextBlock Text="在主页修改考程时，将会覆盖考程预设。"
+                     FontSize="15"
+                     FontWeight="SemiBold"
+                     TextWrapping="Wrap"
+                     Foreground="{DynamicResource AppTextPrimaryBrush}" />
+          <TextBlock Text="保存后，全屏将优先显示主页填写的考试信息。是否继续保存？"
+                     FontSize="12"
+                     TextWrapping="Wrap"
+                     Foreground="{DynamicResource AppTextSecondaryBrush}" />
+
+          <Border Height="1" Background="{DynamicResource AppDividerBrush}" />
+
+          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+            <Button Classes="ghost" Content="取消"
+                    Command="{Binding CancelOverrideCommand}" />
+            <Button Classes="primary" Content="继续保存"
+                    Command="{Binding ConfirmOverrideCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Grid>
+  </Grid>
+</UserControl>

@@ -1,0 +1,67 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:ExamHelper.ViewModels"
+             xmlns:fa="using:FluentAvalonia.UI.Controls"
+             x:Class="ExamHelper.Views.Settings.ScheduleCycleSettingsView"
+             x:DataType="vm:SettingsViewModel"
+             mc:Ignorable="d">
+
+  <Grid Margin="24,20,24,20" RowDefinitions="Auto,*">
+    <StackPanel Grid.Row="0" Spacing="3" Margin="0,0,0,16">
+      <StackPanel Orientation="Horizontal" Spacing="10">
+        <fa:SymbolIcon Symbol="Calendar" FontSize="22" VerticalAlignment="Center" />
+        <TextBlock Text="考程循环" FontSize="24" FontWeight="Bold"
+                   Foreground="{DynamicResource AppTextPrimaryBrush}" />
+      </StackPanel>
+      <TextBlock Text="控制考程组执行结束后是否回到第一考程继续循环。"
+                 FontSize="12"
+                 Margin="34,0,0,0"
+                 Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+    </StackPanel>
+
+    <ScrollViewer Grid.Row="1"
+                  VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Spacing="14" Margin="0,0,2,0">
+        <Border Classes="card" Padding="24,22">
+          <StackPanel Spacing="16">
+            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+              <TextBlock Text="考程组结束后循环" FontSize="13" FontWeight="Medium"
+                         Foreground="{DynamicResource AppTextPrimaryBrush}" />
+              <TextBlock Grid.Row="1" Grid.Column="0"
+                         Text="关闭时按第 1、第 2…考程依次执行，最后一天结束后进入非考试日"
+                         FontSize="10.5" Classes="tertiary"
+                         TextWrapping="Wrap" Margin="0,3,16,0" />
+              <ToggleSwitch Grid.RowSpan="2" Grid.Column="1"
+                            IsChecked="{Binding ScheduleCycleEnabled, Mode=TwoWay}"
+                            OnContent="" OffContent=""
+                            VerticalAlignment="Center" />
+            </Grid>
+
+            <Border Background="{DynamicResource AppInputBrush}"
+                    CornerRadius="8"
+                    Padding="12,9">
+              <TextBlock Text="{Binding ScheduleCycleDescription}"
+                         FontSize="11"
+                         Foreground="{DynamicResource AppTextSecondaryBrush}"
+                         TextWrapping="Wrap" />
+            </Border>
+
+            <Border Height="1" Background="{DynamicResource AppDividerBrush}" />
+
+            <StackPanel Spacing="3">
+              <TextBlock Text="结束后会怎样？" FontSize="12.5" FontWeight="SemiBold"
+                         Foreground="{DynamicResource AppTextPrimaryBrush}" />
+              <TextBlock Text="不循环时，考程组最后一天结束后，后续日期显示为「非考试日」，不会自动回到第 1 考程。可在主页「今日考程」手动选择，或在考程页使用「安排明日考程」重新开始。"
+                         FontSize="11"
+                         Foreground="{DynamicResource AppTextSecondaryBrush}"
+                         TextWrapping="Wrap" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

@@ -1,0 +1,97 @@
+<Application
+    x:Class="ExamHelper.App"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:sty="using:FluentAvalonia.Styling"
+    RequestedThemeVariant="Default">
+
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="AppWindowBackgroundBrush" Color="#F3F3F3" />
+          <LinearGradientBrush x:Key="AppBackgroundGradientBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Offset="0" Color="#F8FBFF" />
+            <GradientStop Offset="0.55" Color="#F1F6FE" />
+            <GradientStop Offset="1" Color="#EAF1FC" />
+          </LinearGradientBrush>
+          <SolidColorBrush x:Key="AppSidebarBrush" Color="#F5FFFFFF" />
+          <SolidColorBrush x:Key="AppCardBrush" Color="#FBFBFB" />
+          <SolidColorBrush x:Key="AppCardStrongBrush" Color="#FFFFFFFF" />
+          <SolidColorBrush x:Key="AppCardBorderBrush" Color="#E5E5E5" />
+          <SolidColorBrush x:Key="AppTextPrimaryBrush" Color="#1A1A1A" />
+          <SolidColorBrush x:Key="AppTextSecondaryBrush" Color="#5D5D5D" />
+          <SolidColorBrush x:Key="AppTextTertiaryBrush" Color="#8A8A8A" />
+          <SolidColorBrush x:Key="AppAccentBrush" Color="#0067C0" />
+          <SolidColorBrush x:Key="AppAccentHoverBrush" Color="#005A9E" />
+          <SolidColorBrush x:Key="AppAccentSoftBrush" Color="#E8F3FC" />
+          <SolidColorBrush x:Key="AppAccentTextBrush" Color="#005A9E" />
+          <SolidColorBrush x:Key="AppNavHoverBrush" Color="#F0F0F0" />
+          <SolidColorBrush x:Key="AppNavSelectedBrush" Color="#E9F2FA" />
+          <SolidColorBrush x:Key="AppDividerBrush" Color="#E5E5E5" />
+          <SolidColorBrush x:Key="AppInputBrush" Color="#F9F9F9" />
+          <SolidColorBrush x:Key="AppChipBrush" Color="#F2F2F2" />
+          <SolidColorBrush x:Key="AppGlowBrush" Color="#00000000" />
+          <SolidColorBrush x:Key="AppDangerBrush" Color="#C42B1C" />
+          <SolidColorBrush x:Key="AppDangerSoftBrush" Color="#FDE7E9" />
+          <SolidColorBrush x:Key="AppSuccessBrush" Color="#0F7B0F" />
+          <SolidColorBrush x:Key="AppSuccessSoftBrush" Color="#DFF6DD" />
+          <LinearGradientBrush x:Key="AppHeroGradientBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Offset="0" Color="#F4F9FF" />
+            <GradientStop Offset="1" Color="#DCEAFF" />
+          </LinearGradientBrush>
+          <LinearGradientBrush x:Key="AppAccentGradientBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Offset="0" Color="#3B82F6" />
+            <GradientStop Offset="1" Color="#1D4ED8" />
+          </LinearGradientBrush>
+        </ResourceDictionary>
+
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="AppWindowBackgroundBrush" Color="#202020" />
+          <LinearGradientBrush x:Key="AppBackgroundGradientBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Offset="0" Color="#0D1626" />
+            <GradientStop Offset="0.58" Color="#0A121F" />
+            <GradientStop Offset="1" Color="#070C15" />
+          </LinearGradientBrush>
+          <SolidColorBrush x:Key="AppSidebarBrush" Color="#F20E1727" />
+          <SolidColorBrush x:Key="AppCardBrush" Color="#2B2B2B" />
+          <SolidColorBrush x:Key="AppCardStrongBrush" Color="#2D2D2D" />
+          <SolidColorBrush x:Key="AppCardBorderBrush" Color="#3D3D3D" />
+          <SolidColorBrush x:Key="AppTextPrimaryBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="AppTextSecondaryBrush" Color="#C9C9C9" />
+          <SolidColorBrush x:Key="AppTextTertiaryBrush" Color="#9A9A9A" />
+          <SolidColorBrush x:Key="AppAccentBrush" Color="#4CC2FF" />
+          <SolidColorBrush x:Key="AppAccentHoverBrush" Color="#7DD3FF" />
+          <SolidColorBrush x:Key="AppAccentSoftBrush" Color="#15364A" />
+          <SolidColorBrush x:Key="AppAccentTextBrush" Color="#7DD3FF" />
+          <SolidColorBrush x:Key="AppNavHoverBrush" Color="#333333" />
+          <SolidColorBrush x:Key="AppNavSelectedBrush" Color="#293744" />
+          <SolidColorBrush x:Key="AppDividerBrush" Color="#3D3D3D" />
+          <SolidColorBrush x:Key="AppInputBrush" Color="#2D2D2D" />
+          <SolidColorBrush x:Key="AppChipBrush" Color="#333333" />
+          <SolidColorBrush x:Key="AppGlowBrush" Color="#00000000" />
+          <SolidColorBrush x:Key="AppDangerBrush" Color="#FF99A4" />
+          <SolidColorBrush x:Key="AppDangerSoftBrush" Color="#442726" />
+          <SolidColorBrush x:Key="AppSuccessBrush" Color="#6CCB5F" />
+          <SolidColorBrush x:Key="AppSuccessSoftBrush" Color="#1E3A1E" />
+          <LinearGradientBrush x:Key="AppHeroGradientBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Offset="0" Color="#122542" />
+            <GradientStop Offset="1" Color="#0C1728" />
+          </LinearGradientBrush>
+          <LinearGradientBrush x:Key="AppAccentGradientBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Offset="0" Color="#3B82F6" />
+            <GradientStop Offset="1" Color="#1E40AF" />
+          </LinearGradientBrush>
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+
+  <Application.Styles>
+    <sty:FluentAvaloniaTheme PreferSystemTheme="False"
+                            PreferUserAccentColor="False"
+                            CustomAccentColor="#0067C0" />
+    <StyleInclude Source="avares://Avalonia.Controls.ColorPicker/Themes/Fluent/Fluent.xaml" />
+    <StyleInclude Source="avares://ExamHelper/Styles/AppStyles.axaml" />
+  </Application.Styles>
+</Application>

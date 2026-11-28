@@ -1,0 +1,12 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="ExamHelper.Controls.ScrollingBanner">
+  <Canvas x:Name="Viewport" ClipToBounds="True">
+    <TextBlock x:Name="BannerText"
+               FontSize="34"
+               FontWeight="Medium"
+               Foreground="White"
+               TextWrapping="NoWrap"
+               Canvas.Top="34" />
+  </Canvas>
+</UserControl>
