@@ -17,10 +17,22 @@ public sealed class ThemeOption
     public required string Description { get; init; }
 }
 
+public sealed class BuiltInBackgroundOption
+{
+    public BuiltInBackgroundOption(BuiltInBackground model, Bitmap? preview)
+    {
+        Model = model;
+        Preview = preview;
+    }
+
+    public BuiltInBackground Model { get; }
+    public string Id => Model.Id;
+    public string DisplayName => Model.DisplayName;
+    public Bitmap? Preview { get; }
+}
+
 public sealed class SettingsViewModel : ObservableObject
 {
-    private const string DefaultBackgroundAssetUri = "avares://ExamHelper/Assets/default-background.jpg";
-
     private readonly AppSettings _settings;
     private readonly SettingsStore _store;
     private readonly IReadOnlyList<TimeZoneOption> _timeZones;
@@ -32,6 +44,8 @@ public sealed class SettingsViewModel : ObservableObject
     private int _backgroundModeIndex;
     private double _backgroundDim;
     private string _backgroundImageStatus = string.Empty;
+    private BuiltInBackgroundOption? _selectedDefaultBackground;
+    private bool _suppressDefaultBackgroundSelection;
     private bool _askTomorrowEnabled;
     private TimeSpan? _tomorrowPromptTime;
 
@@ -48,6 +62,10 @@ public sealed class SettingsViewModel : ObservableObject
             new ThemeOption { Key = "Dark", DisplayName = "深色", Description = "适合低光环境的深色界面" }
         ];
 
+        DefaultBackgrounds = BuiltInBackgrounds.All
+            .Select(model => new BuiltInBackgroundOption(model, LoadBuiltInBackground(model.AssetUri)))
+            .ToList();
+
         _selectedTimeZone = _timeZones.FirstOrDefault(option => option.Id == _settings.TimeZoneId) ?? _timeZones.FirstOrDefault();
         _selectedTheme = _themes.FirstOrDefault(option => option.Key == _settings.Theme) ?? _themes[0];
         _backgroundColor = ParseColor(_settings.BackgroundColorHex);
@@ -62,6 +80,8 @@ public sealed class SettingsViewModel : ObservableObject
         ClearBackgroundImageCommand = new RelayCommand(ClearBackgroundImage);
         RequestTomorrowPromptCommand = new RelayCommand(() => RequestTomorrowPrompt?.Invoke());
         OpenDataFolderCommand = new RelayCommand(OpenDataFolder);
+        OpenRepositoryCommand = new RelayCommand(() => OpenExternal(RepositoryUrl));
+        OpenLicenseCommand = new RelayCommand(() => OpenExternal(LicenseUrl));
 
         LoadBackgroundImage();
         ThemeService.Apply(_settings.Theme);
@@ -75,10 +95,13 @@ public sealed class SettingsViewModel : ObservableObject
     public IReadOnlyList<TimeZoneOption> TimeZones => _timeZones;
     public IReadOnlyList<ThemeOption> Themes => _themes;
     public IReadOnlyList<string> BackgroundModes { get; } = ["纯色背景", "自定义图片"];
+    public IReadOnlyList<BuiltInBackgroundOption> DefaultBackgrounds { get; }
 
     public IRelayCommand ClearBackgroundImageCommand { get; }
     public IRelayCommand RequestTomorrowPromptCommand { get; }
     public IRelayCommand OpenDataFolderCommand { get; }
+    public IRelayCommand OpenRepositoryCommand { get; }
+    public IRelayCommand OpenLicenseCommand { get; }
 
     public TimeZoneOption? SelectedTimeZone
     {
@@ -152,6 +175,22 @@ public sealed class SettingsViewModel : ObservableObject
     public bool IsSolidBackground => _backgroundModeIndex == 0;
     public bool IsImageBackground => _backgroundModeIndex == 1;
 
+    public BuiltInBackgroundOption? SelectedDefaultBackground
+    {
+        get => _selectedDefaultBackground;
+        set
+        {
+            if (!SetProperty(ref _selectedDefaultBackground, value) ||
+                _suppressDefaultBackgroundSelection ||
+                value is null)
+            {
+                return;
+            }
+
+            ApplyBuiltInBackground(value);
+        }
+    }
+
     public Color BackgroundColor
     {
         get => _backgroundColor;
@@ -223,7 +262,7 @@ public sealed class SettingsViewModel : ObservableObject
 
     public string BackgroundImageName => HasCustomBackgroundImage
         ? Path.GetFileName(_settings.BackgroundImagePath)
-        : "默认背景（内置）";
+        : $"默认背景 · {BuiltInBackgrounds.Resolve(_settings.DefaultBackgroundId).DisplayName}";
 
     public string BackgroundImageStatus
     {
@@ -457,6 +496,18 @@ public sealed class SettingsViewModel : ObservableObject
 
     public string DataDirectory => _store.DataDirectory;
 
+    public const string RepositoryUrl = "https://github.com/79stardown/Huan-Yue-s-Exam-Helper";
+    public const string LicenseUrl = "https://github.com/79stardown/Huan-Yue-s-Exam-Helper/blob/main/LICENSE";
+
+    public string AppVersion =>
+        typeof(SettingsViewModel).Assembly.GetName().Version?.ToString(3) ?? "1.1.0";
+
+    public string CodenameDisplay => "Michele（米雪儿）";
+    public string RepositoryDisplay => "github.com/79stardown/Huan-Yue-s-Exam-Helper";
+    public string LicenseName => "MIT License";
+    public string CopyrightText => "© 2026 79stardown · 以 MIT License 开源";
+    public string RuntimeDescription => $".NET {Environment.Version.Major} · Avalonia 11.3.22 · FluentAvalonia 2.4.1";
+
     public bool HasImageLoadWarning => _store.LoadWarning is not null;
 
     public string? ImageLoadWarning => _store.LoadWarning;
@@ -479,6 +530,8 @@ public sealed class SettingsViewModel : ObservableObject
             OnPropertyChanged(nameof(IsSolidBackground));
             OnPropertyChanged(nameof(IsImageBackground));
             OnPropertyChanged(nameof(ShowBackgroundImage));
+            OnPropertyChanged(nameof(HasCustomBackgroundImage));
+            SetSelectedDefaultBackground(null);
             HasImageError = false;
             BackgroundImageStatus = "图片已保存到本机配置目录。";
             BackgroundImage = bitmap;
@@ -505,7 +558,26 @@ public sealed class SettingsViewModel : ObservableObject
         OnPropertyChanged(nameof(BackgroundImageName));
         LoadBackgroundImage();
         HasImageError = false;
-        BackgroundImageStatus = "已恢复内置默认背景。";
+        BackgroundImageStatus = "已恢复默认背景库中的所选背景。";
+        _store.Save(_settings);
+        SettingsChanged?.Invoke();
+    }
+
+    private void ApplyBuiltInBackground(BuiltInBackgroundOption option)
+    {
+        _settings.DefaultBackgroundId = option.Id;
+        _settings.BackgroundImagePath = string.Empty;
+        _settings.BackgroundMode = "Image";
+        _backgroundModeIndex = 1;
+        OnPropertyChanged(nameof(BackgroundModeIndex));
+        OnPropertyChanged(nameof(IsSolidBackground));
+        OnPropertyChanged(nameof(IsImageBackground));
+        OnPropertyChanged(nameof(ShowBackgroundImage));
+        OnPropertyChanged(nameof(HasCustomBackgroundImage));
+        OnPropertyChanged(nameof(BackgroundImageName));
+        BackgroundImage = option.Preview;
+        BackgroundImageStatus = $"已选择默认背景「{option.DisplayName}」。";
+        HasImageError = false;
         _store.Save(_settings);
         SettingsChanged?.Invoke();
     }
@@ -518,6 +590,7 @@ public sealed class SettingsViewModel : ObservableObject
             {
                 using var stream = File.OpenRead(_settings.BackgroundImagePath);
                 BackgroundImage = new Bitmap(stream);
+                SetSelectedDefaultBackground(null);
                 return;
             }
             catch (Exception ex)
@@ -532,16 +605,36 @@ public sealed class SettingsViewModel : ObservableObject
             BackgroundImageStatus = "自定义背景文件不存在，已使用默认背景。";
         }
 
-        try
-        {
-            using var stream = AssetLoader.Open(new Uri(DefaultBackgroundAssetUri));
-            BackgroundImage = new Bitmap(stream);
-        }
-        catch (Exception ex)
+        var background = BuiltInBackgrounds.Resolve(_settings.DefaultBackgroundId);
+        var option = DefaultBackgrounds.FirstOrDefault(item => item.Id == background.Id) ??
+                     DefaultBackgrounds.FirstOrDefault();
+        if (option is null)
         {
             BackgroundImage = null;
-            HasImageError = true;
-            BackgroundImageStatus = $"默认背景加载失败：{ex.Message}";
+            return;
+        }
+
+        SetSelectedDefaultBackground(option);
+        BackgroundImage = option.Preview;
+    }
+
+    private void SetSelectedDefaultBackground(BuiltInBackgroundOption? option)
+    {
+        _suppressDefaultBackgroundSelection = true;
+        SelectedDefaultBackground = option;
+        _suppressDefaultBackgroundSelection = false;
+    }
+
+    private static Bitmap? LoadBuiltInBackground(string assetUri)
+    {
+        try
+        {
+            using var stream = AssetLoader.Open(new Uri(assetUri));
+            return new Bitmap(stream);
+        }
+        catch
+        {
+            return null;
         }
     }
 
@@ -564,6 +657,22 @@ public sealed class SettingsViewModel : ObservableObject
         catch
         {
             // 打开资源管理器失败并不影响应用本身。
+        }
+    }
+
+    private static void OpenExternal(string url)
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = url,
+                UseShellExecute = true
+            });
+        }
+        catch
+        {
+            // 浏览器启动失败不影响应用本身。
         }
     }
 }

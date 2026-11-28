@@ -245,6 +245,13 @@ public sealed class SettingsStore
             settings.SettingsRevision = 1;
         }
 
+        if (string.IsNullOrWhiteSpace(settings.DefaultBackgroundId) ||
+            BuiltInBackgrounds.All.All(item =>
+                !string.Equals(item.Id, settings.DefaultBackgroundId, StringComparison.OrdinalIgnoreCase)))
+        {
+            settings.DefaultBackgroundId = BuiltInBackgrounds.DefaultId;
+        }
+
         var overrideMode = settings.TodayScheduleOverrideMode;
         if (!string.Equals(overrideMode, "Auto", StringComparison.OrdinalIgnoreCase) &&
             !string.Equals(overrideMode, "None", StringComparison.OrdinalIgnoreCase) &&

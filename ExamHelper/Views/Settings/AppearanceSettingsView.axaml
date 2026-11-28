@@ -133,8 +133,45 @@
                   </StackPanel>
                 </Button>
               </Grid>
-              <TextBlock Text="支持 PNG / JPG / BMP / WEBP / GIF；未选择图片时使用内置默认背景。"
+              <TextBlock Text="支持 PNG / JPG / BMP / WEBP / GIF；未选择图片时使用下方默认背景库。"
                          FontSize="10.5" Classes="tertiary" TextWrapping="Wrap" />
+
+              <Border Height="1" Background="{DynamicResource AppDividerBrush}" Margin="0,4" />
+
+              <StackPanel Spacing="3">
+                <TextBlock Text="默认背景库" FontSize="12.5" FontWeight="SemiBold"
+                           Foreground="{DynamicResource AppTextSecondaryBrush}" />
+                <TextBlock Text="点击缩略图切换内置背景；选择自定义图片后会取消默认背景选择。"
+                           FontSize="10.5" Classes="tertiary" TextWrapping="Wrap" />
+              </StackPanel>
+              <ListBox ItemsSource="{Binding DefaultBackgrounds}"
+                       SelectedItem="{Binding SelectedDefaultBackground, Mode=TwoWay}"
+                       SelectionMode="Single"
+                       Background="Transparent"
+                       BorderThickness="0"
+                       Padding="0">
+                <ListBox.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <WrapPanel Orientation="Horizontal" />
+                  </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:BuiltInBackgroundOption">
+                    <StackPanel Width="158" Spacing="5" Margin="0,0,8,8">
+                      <Border Height="86" CornerRadius="7" ClipToBounds="True"
+                              Background="{DynamicResource AppInputBrush}"
+                              BorderBrush="{DynamicResource AppCardBorderBrush}"
+                              BorderThickness="1">
+                        <Image Source="{Binding Preview}" Stretch="UniformToFill" />
+                      </Border>
+                      <TextBlock Text="{Binding DisplayName}"
+                                 FontSize="11"
+                                 HorizontalAlignment="Center"
+                                 Foreground="{DynamicResource AppTextSecondaryBrush}" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
             </StackPanel>
 
             <Border IsVisible="{Binding HasImageStatus}"

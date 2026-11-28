@@ -10,7 +10,7 @@
     <AssemblyName>ExamHelper</AssemblyName>
     <RootNamespace>ExamHelper</RootNamespace>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
-    <Version>1.0.1</Version>
+    <Version>1.1.0</Version>
     <Product>桓月的考试助手</Product>
     <Description>高中教室大屏考试信息与考程显示助手</Description>
   </PropertyGroup>

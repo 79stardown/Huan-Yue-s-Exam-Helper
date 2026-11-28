@@ -9,6 +9,7 @@ public sealed class AppSettings
     // 外观
     public string Theme { get; set; } = "Default";
     public string BackgroundMode { get; set; } = "Solid";
+    public string DefaultBackgroundId { get; set; } = BuiltInBackgrounds.DefaultId;
     public string BackgroundColorHex { get; set; } = "#0B1730";
     public string BackgroundImagePath { get; set; } = string.Empty;
     public double BackgroundDim { get; set; } = 0.42;

@@ -64,7 +64,11 @@ Settle(window);
 SaveFrame(window, Path.Combine(outputDirectory, "ui-schedule.png"));
 
 SaveSettingsWindow(viewModel.Settings, Path.Combine(outputDirectory, "ui-settings.png"));
+viewModel.Settings.BackgroundModeIndex = 1;
+SaveSettingsWindow(viewModel.Settings, Path.Combine(outputDirectory, "ui-settings-backgrounds.png"), scrollToEnd: true);
+viewModel.Settings.BackgroundModeIndex = 0;
 SaveSettingsWindow(viewModel.Settings, Path.Combine(outputDirectory, "ui-settings-cycle.png"), "cycle");
+SaveSettingsWindow(viewModel.Settings, Path.Combine(outputDirectory, "ui-settings-about.png"), "about");
 
 window.SelectPage("home");
 viewModel.SetFullscreen(true);
@@ -238,6 +242,15 @@ static void TestCoreFlows(ExamHelper.Models.AppSettings settings, MainWindowView
         !viewModel.Settings.ShowBackgroundImage)
     {
         throw new InvalidOperationException("Default background was not loaded after clearing the custom image.");
+    }
+
+    var bomberBackground = viewModel.Settings.DefaultBackgrounds.First(option => option.Id == "bombers");
+    viewModel.Settings.SelectedDefaultBackground = bomberBackground;
+    if (settings.DefaultBackgroundId != "bombers" ||
+        viewModel.Settings.HasCustomBackgroundImage ||
+        viewModel.Settings.BackgroundImage is null)
+    {
+        throw new InvalidOperationException("Selecting a built-in default background failed.");
     }
 
     viewModel.Settings.BackgroundModeIndex = 0;
@@ -531,7 +544,7 @@ static void SaveFrame(Window window, string path)
     Console.WriteLine(path);
 }
 
-static void SaveSettingsWindow(SettingsViewModel viewModel, string path, string? category = null)
+static void SaveSettingsWindow(SettingsViewModel viewModel, string path, string? category = null, bool scrollToEnd = false)
 {
     var settingsWindow = new SettingsWindow(viewModel)
     {
@@ -545,6 +558,16 @@ static void SaveSettingsWindow(SettingsViewModel viewModel, string path, string?
     }
 
     Settle(settingsWindow);
+    if (scrollToEnd)
+    {
+        var scrollViewer = settingsWindow.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault();
+        if (scrollViewer is not null)
+        {
+            scrollViewer.Offset = new Vector(0, scrollViewer.Extent.Height);
+            Settle(settingsWindow);
+        }
+    }
+
     SaveFrame(settingsWindow, path);
     settingsWindow.Close();
 }

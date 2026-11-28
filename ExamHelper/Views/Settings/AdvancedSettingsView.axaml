@@ -58,8 +58,8 @@
                                HorizontalAlignment="Center" VerticalAlignment="Center" />
               </Border>
               <StackPanel VerticalAlignment="Center" Spacing="2">
-                <TextBlock Text="数据与关于" Classes="sectionTitle" />
-                <TextBlock Text="桓月的考试助手 · Avalonia + FluentAvalonia"
+                <TextBlock Text="配置数据" Classes="sectionTitle" />
+                <TextBlock Text="设置与考程保存在本机"
                            FontSize="11.5" Classes="tertiary" />
               </StackPanel>
             </StackPanel>

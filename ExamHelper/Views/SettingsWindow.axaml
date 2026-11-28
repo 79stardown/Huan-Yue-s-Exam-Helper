@@ -57,6 +57,11 @@
           <ui:SymbolIconSource Symbol="Repair" />
         </ui:NavigationViewItem.IconSource>
       </ui:NavigationViewItem>
+      <ui:NavigationViewItem Content="关于" Tag="about">
+        <ui:NavigationViewItem.IconSource>
+          <ui:SymbolIconSource Symbol="Help" />
+        </ui:NavigationViewItem.IconSource>
+      </ui:NavigationViewItem>
     </ui:NavigationView.MenuItems>
 
     <ContentControl x:Name="ContentHost" />

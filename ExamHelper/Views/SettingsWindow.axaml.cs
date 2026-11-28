@@ -14,6 +14,7 @@ public partial class SettingsWindow : Window
     private readonly ScheduleCycleSettingsView _cycleView = new();
     private readonly ReminderSettingsView _reminderView = new();
     private readonly AdvancedSettingsView _advancedView = new();
+    private readonly AboutSettingsView _aboutView = new();
 
     public SettingsWindow()
         : this(new SettingsViewModel(DefaultSettings.Create(), new SettingsStore()))
@@ -58,6 +59,7 @@ public partial class SettingsWindow : Window
             "cycle" => _cycleView,
             "reminder" => _reminderView,
             "advanced" => _advancedView,
+            "about" => _aboutView,
             _ => _appearanceView
         };
     }
