@@ -47,6 +47,46 @@
 
             <Border Height="1" Background="{DynamicResource AppDividerBrush}" />
 
+            <StackPanel Spacing="8">
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="2">
+                  <TextBlock Text="主题色" FontSize="12.5" FontWeight="SemiBold"
+                             Foreground="{DynamicResource AppTextSecondaryBrush}" />
+                  <TextBlock Text="用于按钮、选中状态与强调文字"
+                             FontSize="10.5" Classes="tertiary" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8"
+                            VerticalAlignment="Center">
+                  <ColorPicker Color="{Binding AccentColor, Mode=TwoWay}"
+                               IsAlphaEnabled="False"
+                               Width="64" Height="36" />
+                  <Border Classes="chip" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding AccentColorHex}" FontSize="10.5"
+                               FontFamily="Consolas" />
+                  </Border>
+                </StackPanel>
+              </Grid>
+              <ItemsControl ItemsSource="{Binding AccentPresets}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <WrapPanel Orientation="Horizontal" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:AccentColorPreset">
+                    <Button Classes="accentSwatch"
+                            Background="{Binding Brush}"
+                            Tag="{Binding Hex}"
+                            Click="OnAccentPresetClick"
+                            ToolTip.Tip="{Binding Name}"
+                            Margin="0,0,8,0" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+
+            <Border Height="1" Background="{DynamicResource AppDividerBrush}" />
+
             <StackPanel Spacing="6">
               <TextBlock Text="全屏背景类型" FontSize="12.5" FontWeight="SemiBold"
                          Foreground="{DynamicResource AppTextSecondaryBrush}" />
@@ -150,6 +190,13 @@
                        Background="Transparent"
                        BorderThickness="0"
                        Padding="0">
+                <ListBox.Styles>
+                  <Style Selector="ListBoxItem">
+                    <Setter Property="Padding" Value="0" />
+                    <Setter Property="Margin" Value="0,0,8,8" />
+                    <Setter Property="CornerRadius" Value="7" />
+                  </Style>
+                </ListBox.Styles>
                 <ListBox.ItemsPanel>
                   <ItemsPanelTemplate>
                     <WrapPanel Orientation="Horizontal" />
@@ -157,8 +204,8 @@
                 </ListBox.ItemsPanel>
                 <ListBox.ItemTemplate>
                   <DataTemplate x:DataType="vm:BuiltInBackgroundOption">
-                    <StackPanel Width="158" Spacing="5" Margin="0,0,8,8">
-                      <Border Height="86" CornerRadius="7" ClipToBounds="True"
+                    <StackPanel Width="138" Spacing="5">
+                      <Border Height="76" CornerRadius="7" ClipToBounds="True"
                               Background="{DynamicResource AppInputBrush}"
                               BorderBrush="{DynamicResource AppCardBorderBrush}"
                               BorderThickness="1">

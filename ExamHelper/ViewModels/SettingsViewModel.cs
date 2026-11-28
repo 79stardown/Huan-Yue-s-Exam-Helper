@@ -17,6 +17,8 @@ public sealed class ThemeOption
     public required string Description { get; init; }
 }
 
+public sealed record AccentColorPreset(string Name, string Hex, IBrush Brush);
+
 public sealed class BuiltInBackgroundOption
 {
     public BuiltInBackgroundOption(BuiltInBackground model, Bitmap? preview)
@@ -39,6 +41,7 @@ public sealed class SettingsViewModel : ObservableObject
     private readonly IReadOnlyList<ThemeOption> _themes;
     private TimeZoneOption? _selectedTimeZone;
     private ThemeOption? _selectedTheme;
+    private Color _accentColor;
     private Color _backgroundColor;
     private Bitmap? _backgroundImage;
     private int _backgroundModeIndex;
@@ -68,6 +71,18 @@ public sealed class SettingsViewModel : ObservableObject
 
         _selectedTimeZone = _timeZones.FirstOrDefault(option => option.Id == _settings.TimeZoneId) ?? _timeZones.FirstOrDefault();
         _selectedTheme = _themes.FirstOrDefault(option => option.Key == _settings.Theme) ?? _themes[0];
+        _accentColor = ParseAccentColor(_settings.AccentColorHex);
+        AccentPresets =
+        [
+            CreateAccentPreset("微软蓝", "#0067C0"),
+            CreateAccentPreset("湖水青", "#0F7B6C"),
+            CreateAccentPreset("星河紫", "#7C3AED"),
+            CreateAccentPreset("霓虹粉", "#D946EF"),
+            CreateAccentPreset("枫叶红", "#E11D48"),
+            CreateAccentPreset("落日橙", "#EA580C"),
+            CreateAccentPreset("森林绿", "#16A34A"),
+            CreateAccentPreset("琥珀金", "#CA8A04")
+        ];
         _backgroundColor = ParseColor(_settings.BackgroundColorHex);
         _backgroundBrush = new SolidColorBrush(_backgroundColor);
         _backgroundModeIndex = _settings.BackgroundMode == "Image" ? 1 : 0;
@@ -84,7 +99,7 @@ public sealed class SettingsViewModel : ObservableObject
         OpenLicenseCommand = new RelayCommand(() => OpenExternal(LicenseUrl));
 
         LoadBackgroundImage();
-        ThemeService.Apply(_settings.Theme);
+        ThemeService.Apply(_settings.Theme, _settings.AccentColorHex);
     }
 
     private IBrush _backgroundBrush;
@@ -94,6 +109,7 @@ public sealed class SettingsViewModel : ObservableObject
 
     public IReadOnlyList<TimeZoneOption> TimeZones => _timeZones;
     public IReadOnlyList<ThemeOption> Themes => _themes;
+    public IReadOnlyList<AccentColorPreset> AccentPresets { get; }
     public IReadOnlyList<string> BackgroundModes { get; } = ["纯色背景", "自定义图片"];
     public IReadOnlyList<BuiltInBackgroundOption> DefaultBackgrounds { get; }
 
@@ -130,11 +146,31 @@ public sealed class SettingsViewModel : ObservableObject
             }
 
             _settings.Theme = value.Key;
-            ThemeService.Apply(value.Key);
+            ThemeService.Apply(value.Key, _settings.AccentColorHex);
             _store.Save(_settings);
             SettingsChanged?.Invoke();
         }
     }
+
+    public Color AccentColor
+    {
+        get => _accentColor;
+        set
+        {
+            if (!SetProperty(ref _accentColor, value))
+            {
+                return;
+            }
+
+            _settings.AccentColorHex = value.ToString();
+            OnPropertyChanged(nameof(AccentColorHex));
+            ThemeService.Apply(_settings.Theme, _settings.AccentColorHex);
+            _store.Save(_settings);
+            SettingsChanged?.Invoke();
+        }
+    }
+
+    public string AccentColorHex => _settings.AccentColorHex.ToUpperInvariant();
 
     public bool ShowSeconds
     {
@@ -500,7 +536,7 @@ public sealed class SettingsViewModel : ObservableObject
     public const string LicenseUrl = "https://github.com/79stardown/Huan-Yue-s-Exam-Helper/blob/main/LICENSE";
 
     public string AppVersion =>
-        typeof(SettingsViewModel).Assembly.GetName().Version?.ToString(3) ?? "1.1.0";
+        typeof(SettingsViewModel).Assembly.GetName().Version?.ToString(3) ?? "1.1.1";
 
     public string CodenameDisplay => "Michele（米雪儿）";
     public string RepositoryDisplay => "github.com/79stardown/Huan-Yue-s-Exam-Helper";
@@ -642,6 +678,16 @@ public sealed class SettingsViewModel : ObservableObject
     {
         return Color.TryParse(value, out var color) ? color : Color.Parse("#0B1730");
     }
+
+    private static Color ParseAccentColor(string value)
+    {
+        return Color.TryParse(value, out var color)
+            ? color
+            : Color.Parse(ThemeService.DefaultAccentHex);
+    }
+
+    private static AccentColorPreset CreateAccentPreset(string name, string hex) =>
+        new(name, hex, new SolidColorBrush(Color.Parse(hex)));
 
     private void OpenDataFolder()
     {

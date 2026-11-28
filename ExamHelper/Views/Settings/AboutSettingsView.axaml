@@ -130,6 +130,30 @@
                        Foreground="{DynamicResource AppTextTertiaryBrush}" />
           </StackPanel>
         </Border>
+
+        <Border Classes="card" Padding="24,22">
+          <StackPanel Spacing="10">
+            <TextBlock Text="制作与素材声明" Classes="sectionTitle" />
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+              <fa:SymbolIcon Symbol="Important" FontSize="12"
+                             Foreground="{DynamicResource AppTextTertiaryBrush}"
+                             VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1"
+                         Text="本程序使用 AI 制作。"
+                         FontSize="11.5"
+                         Foreground="{DynamicResource AppTextSecondaryBrush}" />
+            </Grid>
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+              <fa:SymbolIcon Symbol="Important" FontSize="12"
+                             Foreground="{DynamicResource AppTextTertiaryBrush}"
+                             VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1"
+                         Text="默认背景库内容来自网络。"
+                         FontSize="11.5"
+                         Foreground="{DynamicResource AppTextSecondaryBrush}" />
+            </Grid>
+          </StackPanel>
+        </Border>
       </StackPanel>
     </ScrollViewer>
   </Grid>

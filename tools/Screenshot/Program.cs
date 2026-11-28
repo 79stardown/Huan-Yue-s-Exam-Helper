@@ -64,6 +64,9 @@ Settle(window);
 SaveFrame(window, Path.Combine(outputDirectory, "ui-schedule.png"));
 
 SaveSettingsWindow(viewModel.Settings, Path.Combine(outputDirectory, "ui-settings.png"));
+viewModel.Settings.AccentColor = Avalonia.Media.Color.Parse("#7C3AED");
+SaveSettingsWindow(viewModel.Settings, Path.Combine(outputDirectory, "ui-settings-accent.png"));
+viewModel.Settings.AccentColor = Avalonia.Media.Color.Parse("#0067C0");
 viewModel.Settings.BackgroundModeIndex = 1;
 SaveSettingsWindow(viewModel.Settings, Path.Combine(outputDirectory, "ui-settings-backgrounds.png"), scrollToEnd: true);
 viewModel.Settings.BackgroundModeIndex = 0;
@@ -224,6 +227,14 @@ Environment.Exit(0);
 
 static void TestCoreFlows(ExamHelper.Models.AppSettings settings, MainWindowViewModel viewModel)
 {
+    viewModel.Settings.AccentColor = Avalonia.Media.Color.Parse("#D946EF");
+    if (Application.Current?.Resources["AppAccentBrush"] is not Avalonia.Media.SolidColorBrush accentBrush ||
+        accentBrush.Color != Avalonia.Media.Color.Parse("#D946EF"))
+    {
+        throw new InvalidOperationException("Accent color was not applied to application resources.");
+    }
+
+    viewModel.Settings.AccentColor = Avalonia.Media.Color.Parse("#0067C0");
     viewModel.Settings.BackgroundModeIndex = 0;
     if (viewModel.Settings.ShowBackgroundImage)
     {

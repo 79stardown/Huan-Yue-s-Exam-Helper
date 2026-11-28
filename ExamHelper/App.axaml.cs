@@ -21,11 +21,14 @@ public partial class App : Application
         {
             var store = new SettingsStore();
             var settings = store.Load();
-            ThemeService.Apply(settings.Theme);
+            ThemeService.Apply(settings.Theme, settings.AccentColorHex);
 
             var viewModel = new MainWindowViewModel(settings, store);
             desktop.MainWindow = new MainWindow(viewModel);
             desktop.ShutdownMode = ShutdownMode.OnMainWindowClose;
+
+            ActualThemeVariantChanged += (_, _) =>
+                ThemeService.Apply(settings.Theme, settings.AccentColorHex);
         }
 
         base.OnFrameworkInitializationCompleted();

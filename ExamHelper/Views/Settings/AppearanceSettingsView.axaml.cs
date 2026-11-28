@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using ExamHelper.ViewModels;
 
@@ -10,6 +11,16 @@ public partial class AppearanceSettingsView : UserControl
     public AppearanceSettingsView()
     {
         InitializeComponent();
+    }
+
+    private void OnAccentPresetClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: string hex } &&
+            DataContext is SettingsViewModel viewModel &&
+            Color.TryParse(hex, out var color))
+        {
+            viewModel.AccentColor = color;
+        }
     }
 
     private async void OnPickBackgroundImageClick(object? sender, RoutedEventArgs e)

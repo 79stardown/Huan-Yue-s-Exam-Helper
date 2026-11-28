@@ -8,6 +8,7 @@ public sealed class AppSettings
 
     // 外观
     public string Theme { get; set; } = "Default";
+    public string AccentColorHex { get; set; } = "#0067C0";
     public string BackgroundMode { get; set; } = "Solid";
     public string DefaultBackgroundId { get; set; } = BuiltInBackgrounds.DefaultId;
     public string BackgroundColorHex { get; set; } = "#0B1730";

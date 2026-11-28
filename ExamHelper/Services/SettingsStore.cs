@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Avalonia.Media;
 using ExamHelper.Models;
 
 namespace ExamHelper.Services;
@@ -237,6 +238,11 @@ public sealed class SettingsStore
         }
 
         settings.CycleAnchorDayIndex = Math.Clamp(settings.CycleAnchorDayIndex, 0, settings.ScheduleDays.Count - 1);
+
+        if (!Color.TryParse(settings.AccentColorHex, out _))
+        {
+            settings.AccentColorHex = ThemeService.DefaultAccentHex;
+        }
 
         if (settings.SettingsRevision < 1)
         {
