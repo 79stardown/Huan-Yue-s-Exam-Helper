@@ -4,7 +4,7 @@
 
 面向高中教室大屏的考试信息与考程显示工具。界面使用 **Avalonia UI 11**，主题与控件基于 **FluentAvalonia**，默认跟随 Windows 的用户体验。
 
-**当前版本**：v1.1.1 · 代号 **Michele（米雪儿）**
+**当前版本**：v1.2.0 · 代号 **Leona（蕾欧娜）**
 
 **下载**：[最新发布版 · Windows x64 自包含单文件](https://github.com/79stardown/Huan-Yue-s-Exam-Helper/releases/latest)（无需安装 .NET）
 
@@ -88,6 +88,37 @@
 |---|
 | ![明日考程](artifacts/ui-tomorrow-prompt.png) |
 
+### ClassIsland 联动
+
+安装 ClassIsland 侧的 **HWWCIP** 插件后，可以在「设置 → ClassIsland 联动」中开启联动。
+
+- 考试助手每 3 秒从本机回环接口读取 ClassIsland 当前日程；
+- 启用联动后，主页「今日考程」会多出「非考试日—ClassIsland监听」，选择它会进入非考试模式并交给 ClassIsland 日程；
+- 主页新增「ClassIsland日程」卡片，显示当前科目/课间、时间和下一节；
+- 课间、自习等非上课状态同样显示，并优先使用 ClassIsland 中重命名后的课间名称；
+- 全屏底部同步显示当前 ClassIsland 日程与距下课时间；
+- 如果 ClassIsland 未运行或插件未安装，设置页会显示检测状态，大屏不会显示该卡片。
+
+HWWCIP 还提供：
+
+- **自动化行动「启动考试助手全屏」**：考试助手已运行时直接唤醒现有实例进入全屏；未运行时可用 HWWCIP 设置中的 `ExamHelper.exe` 路径启动；
+- **主界面组件「考试日程」**：读取考试助手发布的考程状态，在 ClassIsland 上显示当前/下一场考试；
+- **规则「考试事态变化」**：可按“开考 / 收卷”作为自动化规则条件。
+
+> HWWCIP 设置中的「考试模式」开启后，从第一场考试开始到当天最后一场考试结束，会临时关闭 ClassIsland 的全部提醒；两场考试之间也保持关闭，开考前和最后一场结束后自动恢复，不修改 ClassIsland 的提醒内容。
+
+考试助手也支持 `--fullscreen` 启动参数，供自动化行动直接调用：
+
+```powershell
+ExamHelper.exe --fullscreen
+```
+
+插件已独立到 [HEH-Working-With-ClassIsland-Plugin](https://github.com/79stardown/HEH-Working-With-ClassIsland-Plugin)。当前源码位于 `HWWCIP/`，插件包为 `HWWCIP/cipx/HWWCIP.cipx`。
+
+![ClassIsland 联动主页](artifacts/ui-home-classisland.png)
+
+![ClassIsland 联动全屏](artifacts/ui-fullscreen-classisland.png)
+
 ### 设置
 
 点击主窗口左侧的「设置」会打开独立的设置窗口，设置项通过左侧分类侧边栏组织。
@@ -102,6 +133,7 @@
 - **时钟与时区**：时区选择、秒数显示。
 - **考试播报**：考前答题卡/试卷指令的开关、分钟数与文本；结束前 15 分钟提醒与结束倒计时开关。
 - **考程循环**：控制考程组结束后是否回到第一考程；关闭后末尾进入非考试日。
+- **ClassIsland 联动**：启用后读取 HWWCIP 插件提供的 ClassIsland 当前日程。
 - **晚间提醒**：明日考程询问开关与时间。
 - **调试与数据**：调试模式、配置文件位置和打开配置文件夹。
 - **关于**：版本号、GitHub 仓库、MIT License 与项目信息。
@@ -119,6 +151,13 @@
 - 调试播报不会写入正式触发记录，也不会修改考程或自动安排。
 
 ![调试控制台](artifacts/ui-debug-console.png)
+
+### 托盘与后台运行
+
+- 关闭主窗口时会自动缩小到系统托盘，应用继续在后台运行。
+- **左键点击托盘图标**：打开主界面。
+- **右键托盘菜单**：打开主界面、全屏显示、今日考程、考程安排、设置、退出程序。
+- 选择「退出程序」才会真正结束进程。
 
 ### 其他
 
@@ -165,6 +204,7 @@ ExamHelper/
 ├─ Styles/                 # Fluent 主题与自定义样式
 └─ Assets/                 # 应用图标
 tools/Screenshot/          # Avalonia Headless 截图与核心流程冒烟检查
+HWWCIP/                    # ClassIsland 侧联动插件源码与插件包
 artifacts/                 # 界面截图
 ```
 

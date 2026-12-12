@@ -34,6 +34,10 @@ public sealed class HomeViewModel : ObservableObject
     private bool _isOverrideWarningVisible;
     private string _resetExamInfoMessage = string.Empty;
     private bool _isManualNonExamDay;
+    private bool _showClassIslandSchedule;
+    private string _classIslandScheduleLine = string.Empty;
+    private string _classIslandNextLine = string.Empty;
+    private string _classIslandFullscreenLine = string.Empty;
     private readonly HashSet<string> _firedBroadcastKeys = [];
     private readonly List<PendingBroadcast> _broadcastQueue = [];
 
@@ -130,8 +134,16 @@ public sealed class HomeViewModel : ObservableObject
     public string ClockSeconds
     {
         get => _clockSeconds;
-        private set => SetProperty(ref _clockSeconds, value);
+        private set
+        {
+            if (SetProperty(ref _clockSeconds, value))
+            {
+                OnPropertyChanged(nameof(ClockSecondsInline));
+            }
+        }
     }
+
+    public string ClockSecondsInline => ShowSeconds ? ClockSeconds : string.Empty;
 
     public string DateText
     {
@@ -267,7 +279,75 @@ public sealed class HomeViewModel : ObservableObject
 
     public bool HasResetExamInfoMessage => !string.IsNullOrWhiteSpace(_resetExamInfoMessage);
 
-    public bool ShowPaperCounts => !_isManualNonExamDay;
+    public bool ShowPaperCounts => !_isManualNonExamDay && !_showClassIslandSchedule;
+
+    public bool ShowClassIslandSchedule
+    {
+        get => _showClassIslandSchedule;
+        private set
+        {
+            if (SetProperty(ref _showClassIslandSchedule, value))
+            {
+                OnPropertyChanged(nameof(ShowPaperCounts));
+            }
+        }
+    }
+
+    public string ClassIslandScheduleLine
+    {
+        get => _classIslandScheduleLine;
+        private set => SetProperty(ref _classIslandScheduleLine, value);
+    }
+
+    public string ClassIslandNextLine
+    {
+        get => _classIslandNextLine;
+        private set => SetProperty(ref _classIslandNextLine, value);
+    }
+
+    public string ClassIslandFullscreenLine
+    {
+        get => _classIslandFullscreenLine;
+        private set => SetProperty(ref _classIslandFullscreenLine, value);
+    }
+
+    public void SetClassIslandSchedule(ClassIslandBridgeSnapshot? snapshot)
+    {
+        var current = snapshot?.Current;
+        var timeZone = TimeZoneCatalog.Find(_settings.TimeZoneId);
+        if (current is null)
+        {
+            ShowClassIslandSchedule = false;
+            ClassIslandScheduleLine = string.Empty;
+            ClassIslandNextLine = string.Empty;
+            ClassIslandFullscreenLine = string.Empty;
+            UpdateCountdown(DateTimeOffset.UtcNow, timeZone);
+            return;
+        }
+
+        var stateText = string.IsNullOrWhiteSpace(snapshot!.StateText)
+            ? current.Type == "break" ? "课间" : "上课"
+            : snapshot.StateText;
+        var timeText = $"{current.Start}–{current.End}";
+        var remainText = current.RemainingSeconds > 0
+            ? (current.Type == "break" ? "距上课 " : "距下课 ") +
+              FormatDuration(TimeSpan.FromSeconds(current.RemainingSeconds))
+            : string.Empty;
+        var nextText = snapshot.Next is null
+            ? string.Empty
+            : $"下一节 {snapshot.Next.Name}  {snapshot.Next.Start}";
+
+        ClassIslandScheduleLine = $"{stateText} · {current.Name}  {timeText}";
+        ClassIslandNextLine = nextText;
+        ClassIslandFullscreenLine = $"ClassIsland日程 · {ClassIslandScheduleLine}" +
+                                   (string.IsNullOrEmpty(remainText) ? string.Empty : $" · {remainText}") +
+                                   (string.IsNullOrEmpty(nextText) ? string.Empty : $" · {nextText}");
+        ShowClassIslandSchedule = true;
+        SetEndCountdownActive(false);
+        ShowFullscreenNextCountdown = false;
+        FullscreenNextCountdownText = string.Empty;
+        UpdateCountdown(DateTimeOffset.UtcNow, timeZone);
+    }
 
     public string TodayScheduleLine
     {
@@ -423,6 +503,7 @@ public sealed class HomeViewModel : ObservableObject
     public void RefreshPreferences()
     {
         OnPropertyChanged(nameof(ShowSeconds));
+        OnPropertyChanged(nameof(ClockSecondsInline));
     }
 
     public void SetManualNonExamDay(bool value)
@@ -469,6 +550,15 @@ public sealed class HomeViewModel : ObservableObject
             var noneChoice = new TodayScheduleChoice("非考试日", ScheduleCycle.OverrideNone, null);
             TodayScheduleChoices.Add(autoChoice);
             TodayScheduleChoices.Add(noneChoice);
+            if (_settings.ClassIslandIntegrationEnabled)
+            {
+                TodayScheduleChoices.Add(new TodayScheduleChoice(
+                    "非考试日—ClassIsland监听",
+                    ScheduleCycle.OverrideNone,
+                    null,
+                    true));
+            }
+
             foreach (var day in _settings.ScheduleDays)
             {
                 TodayScheduleChoices.Add(new TodayScheduleChoice(day.Name, ScheduleCycle.OverrideDay, day.Id));
@@ -480,7 +570,9 @@ public sealed class HomeViewModel : ObservableObject
                 if (string.Equals(_settings.TodayScheduleOverrideMode, ScheduleCycle.OverrideNone,
                         StringComparison.OrdinalIgnoreCase))
                 {
-                    selected = noneChoice;
+                    selected = _settings.ClassIslandIntegrationEnabled
+                        ? TodayScheduleChoices.FirstOrDefault(choice => choice.IsClassIslandListening) ?? noneChoice
+                        : noneChoice;
                 }
                 else if (string.Equals(_settings.TodayScheduleOverrideMode, ScheduleCycle.OverrideDay,
                              StringComparison.OrdinalIgnoreCase) &&
@@ -740,7 +832,7 @@ public sealed class HomeViewModel : ObservableObject
 
     private void UpdateCountdown(DateTimeOffset utcNow, TimeZoneInfo timeZone)
     {
-        if (_isManualNonExamDay)
+        if (_isManualNonExamDay || _showClassIslandSchedule)
         {
             HasCountdown = false;
             CountdownText = string.Empty;
@@ -995,7 +1087,7 @@ public sealed class HomeViewModel : ObservableObject
         FullscreenSessionText = ExamTimeDisplay;
         UpdateFullscreenStatusLine(utcNow, timeZone, localNow);
 
-        if (HasCountdown)
+        if (HasCountdown && !_showClassIslandSchedule)
         {
             FullscreenNextCountdownText = CountdownText;
             ShowFullscreenNextCountdown = true;
@@ -1328,4 +1420,8 @@ public sealed class HomeViewModel : ObservableObject
     }
 }
 
-public sealed record TodayScheduleChoice(string DisplayName, string Mode, Guid? DayId);
+public sealed record TodayScheduleChoice(
+    string DisplayName,
+    string Mode,
+    Guid? DayId,
+    bool IsClassIslandListening = false);

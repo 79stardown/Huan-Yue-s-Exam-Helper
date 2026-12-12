@@ -16,6 +16,8 @@ public partial class MainWindow : Window
     private NavigationViewItem? _lastNavigationItem;
     private bool _dialogOpen;
     private bool _started;
+    private bool _allowClose;
+    private bool _resetFullscreenOnActivate;
 
     public MainWindow(MainWindowViewModel viewModel)
     {
@@ -34,8 +36,52 @@ public partial class MainWindow : Window
         }
 
         Loaded += OnLoaded;
+        Closing += OnClosing;
         Closed += OnClosed;
         KeyDown += OnKeyDown;
+        Activated += OnActivated;
+        PropertyChanged += OnWindowPropertyChanged;
+    }
+
+    private void OnWindowPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.Property != WindowStateProperty)
+        {
+            return;
+        }
+
+        if (e.NewValue is WindowState.Minimized && e.OldValue is WindowState.FullScreen)
+        {
+            // 从全屏最小化后，从任务栏恢复时不应继续保持全屏。
+            _resetFullscreenOnActivate = true;
+        }
+        else if (e.NewValue is WindowState.Normal or WindowState.Maximized)
+        {
+            _resetFullscreenOnActivate = false;
+        }
+    }
+
+    private void OnActivated(object? sender, EventArgs e)
+    {
+        if (_resetFullscreenOnActivate && WindowState == WindowState.FullScreen)
+        {
+            _resetFullscreenOnActivate = false;
+            WindowState = WindowState.Normal;
+            _viewModel.SetFullscreen(false);
+        }
+    }
+
+    private void ExitFullscreen()
+    {
+        if (WindowState != WindowState.FullScreen)
+        {
+            return;
+        }
+
+        WindowState = _stateBeforeFullscreen == WindowState.FullScreen
+            ? WindowState.Normal
+            : _stateBeforeFullscreen;
+        _viewModel.SetFullscreen(false);
     }
 
     // 供 XAML 设计器 / 运行时加载器使用，正常启动请使用接收 ViewModel 的构造函数。
@@ -59,6 +105,87 @@ public partial class MainWindow : Window
 
         _started = true;
         _viewModel.Start();
+    }
+
+    private void OnClosing(object? sender, WindowClosingEventArgs e)
+    {
+        if (_allowClose || !CloseToTrayEnabled)
+        {
+            return;
+        }
+
+        e.Cancel = true;
+        _settingsWindow?.Close();
+        ExitFullscreen();
+        _resetFullscreenOnActivate = false;
+        Hide();
+    }
+
+    public bool CloseToTrayEnabled { get; set; }
+
+    public void CloseForExit()
+    {
+        _allowClose = true;
+        Close();
+    }
+
+    public void ShowFromTray()
+    {
+        Show();
+        if (WindowState == WindowState.Minimized)
+        {
+            WindowState = WindowState.Normal;
+        }
+
+        Activate();
+    }
+
+    public async void ShowFullscreenFromTray()
+    {
+        ShowFromTray();
+        if (WindowState == WindowState.FullScreen)
+        {
+            return;
+        }
+
+        // 从任务栏最小化/托盘恢复时，先让窗口管理器完成一次状态切换，
+        // 否则紧接着设置 FullScreen 可能只得到无边框但不铺满屏幕的窗口。
+        await Task.Delay(120);
+        if (WindowState == WindowState.FullScreen)
+        {
+            return;
+        }
+
+        _stateBeforeFullscreen = WindowState;
+        WindowState = WindowState.FullScreen;
+        _viewModel.SetFullscreen(true);
+        if (NavView.MenuItems.Count > 0)
+        {
+            NavView.SelectedItem = NavView.MenuItems[0];
+        }
+    }
+
+    public void ShowPageFromTray(string page)
+    {
+        ShowFromTray();
+        if (WindowState == WindowState.FullScreen)
+        {
+            ToggleFullscreen();
+        }
+
+        SelectPage(page);
+        Activate();
+    }
+
+    public void ShowSettingsFromTray()
+    {
+        ShowFromTray();
+        if (WindowState == WindowState.FullScreen)
+        {
+            ToggleFullscreen();
+        }
+
+        OpenSettingsWindow();
     }
 
     private void OnClosed(object? sender, EventArgs e)

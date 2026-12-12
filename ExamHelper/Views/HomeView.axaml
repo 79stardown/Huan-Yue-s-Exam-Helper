@@ -83,19 +83,10 @@
                 </Grid>
 
                 <StackPanel Grid.Row="1" VerticalAlignment="Center" Spacing="6">
-                  <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom">
-                    <TextBlock Text="{Binding ClockTime}"
-                               FontSize="92"
-                               FontWeight="Light"
-                               LineHeight="96"
-                               Foreground="{DynamicResource AppTextPrimaryBrush}" />
-                    <TextBlock Text="{Binding ClockSeconds}"
-                               IsVisible="{Binding ShowSeconds}"
-                               FontSize="28"
-                               FontWeight="Light"
-                               Foreground="{DynamicResource AppTextTertiaryBrush}"
-                               Margin="5,0,0,18" />
-                  </StackPanel>
+                  <TextBlock FontSize="92"
+                             FontWeight="Light"
+                             LineHeight="96"
+                             Foreground="{DynamicResource AppTextPrimaryBrush}"><Run Text="{Binding ClockTime}" /><Run Text="{Binding ClockSecondsInline}" FontSize="28" FontWeight="Light" Foreground="{DynamicResource AppTextTertiaryBrush}" /></TextBlock>
                   <StackPanel Orientation="Horizontal" Spacing="14">
                     <TextBlock Text="{Binding DateText}"
                                FontSize="16"
@@ -106,7 +97,7 @@
                   </StackPanel>
                 </StackPanel>
 
-                <Grid Grid.Row="2">
+                <Grid Grid.Row="2" IsVisible="{Binding !ShowClassIslandSchedule}">
                   <Border IsVisible="{Binding HasCountdown}"
                           Background="{DynamicResource AppAccentSoftBrush}"
                           CornerRadius="4"
@@ -270,6 +261,30 @@
               </StackPanel>
             </Grid>
           </Border>
+
+          <Border Classes="card" Padding="16,12"
+                  IsVisible="{Binding ShowClassIslandSchedule}"
+                  Margin="0,12,0,0">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+              <fa:SymbolIcon Symbol="Link" FontSize="15"
+                             Foreground="{DynamicResource AppAccentTextBrush}"
+                             VerticalAlignment="Center" />
+              <StackPanel Grid.Column="1" Spacing="2">
+                <TextBlock Text="ClassIsland日程"
+                           FontSize="11"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource AppAccentTextBrush}" />
+                <TextBlock Text="{Binding ClassIslandScheduleLine}"
+                           FontSize="12.5"
+                           FontWeight="Medium"
+                           Foreground="{DynamicResource AppTextPrimaryBrush}"
+                           TextWrapping="Wrap" />
+                <TextBlock Text="{Binding ClassIslandNextLine}"
+                           FontSize="11"
+                           Foreground="{DynamicResource AppTextTertiaryBrush}" />
+              </StackPanel>
+            </Grid>
+          </Border>
         </StackPanel>
       </ScrollViewer>
     </Grid>
@@ -326,20 +341,11 @@
                 <!-- 正常时间 -->
                 <StackPanel IsVisible="{Binding IsNormalClockVisible}"
                             VerticalAlignment="Center" HorizontalAlignment="Center">
-                  <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom"
-                              HorizontalAlignment="Center">
-                    <TextBlock Text="{Binding ClockTime}"
-                               FontSize="184"
-                               FontWeight="Light"
-                               LineHeight="190"
-                               Foreground="White" />
-                    <TextBlock Text="{Binding ClockSeconds}"
-                               IsVisible="{Binding ShowSeconds}"
-                               FontSize="58"
-                               FontWeight="Light"
-                               Foreground="#80FFFFFF"
-                               Margin="8,0,0,31" />
-                  </StackPanel>
+                  <TextBlock FontSize="184"
+                             FontWeight="Light"
+                             LineHeight="190"
+                             Foreground="White"
+                             HorizontalAlignment="Center"><Run Text="{Binding ClockTime}" /><Run Text="{Binding ClockSecondsInline}" FontSize="58" FontWeight="Light" Foreground="#80FFFFFF" /></TextBlock>
                   <StackPanel Orientation="Horizontal" Spacing="18"
                               HorizontalAlignment="Center" Margin="0,2,0,0">
                     <TextBlock Text="{Binding DateText}" FontSize="30"
@@ -461,8 +467,15 @@
             </StackPanel>
 
             <Grid Grid.Row="2" ColumnDefinitions="*,Auto">
-              <TextBlock Text="{Binding FullscreenStatusLine}" FontSize="14"
-                         Foreground="#8FFFFFFF" VerticalAlignment="Center" />
+              <StackPanel Spacing="3" VerticalAlignment="Center">
+                <TextBlock Text="{Binding FullscreenStatusLine}" FontSize="14"
+                           Foreground="#8FFFFFFF"
+                           IsVisible="{Binding !ShowClassIslandSchedule}" />
+                <TextBlock Text="{Binding ClassIslandFullscreenLine}"
+                           IsVisible="{Binding ShowClassIslandSchedule}"
+                           FontSize="12.5"
+                           Foreground="#99FFFFFF" />
+              </StackPanel>
               <TextBlock Grid.Column="1" Text="F11 退出全屏 · Esc 返回"
                          FontSize="12.5" Foreground="#66FFFFFF" VerticalAlignment="Center" />
             </Grid>

@@ -47,6 +47,11 @@
           <ui:SymbolIconSource Symbol="Calendar" />
         </ui:NavigationViewItem.IconSource>
       </ui:NavigationViewItem>
+      <ui:NavigationViewItem Content="ClassIsland 联动" Tag="classisland">
+        <ui:NavigationViewItem.IconSource>
+          <ui:ImageIconSource Source="avares://ExamHelper/Assets/classisland.png" />
+        </ui:NavigationViewItem.IconSource>
+      </ui:NavigationViewItem>
       <ui:NavigationViewItem Content="晚间提醒" Tag="reminder">
         <ui:NavigationViewItem.IconSource>
           <ui:SymbolIconSource Symbol="Calendar" />

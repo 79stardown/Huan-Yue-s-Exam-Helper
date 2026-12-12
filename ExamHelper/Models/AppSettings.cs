@@ -26,6 +26,7 @@ public sealed class AppSettings
     // 考程
     public bool AutoScheduleEnabled { get; set; } = true;
     public bool ScheduleCycleEnabled { get; set; }
+    public bool ClassIslandIntegrationEnabled { get; set; }
     public List<ScheduleDay> ScheduleDays { get; set; } = [];
     public DateOnly? CycleAnchorDate { get; set; }
     public int CycleAnchorDayIndex { get; set; }

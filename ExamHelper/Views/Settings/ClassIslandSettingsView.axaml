@@ -1,0 +1,121 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:ExamHelper.ViewModels"
+             xmlns:fa="using:FluentAvalonia.UI.Controls"
+             x:Class="ExamHelper.Views.Settings.ClassIslandSettingsView"
+             x:DataType="vm:SettingsViewModel"
+             mc:Ignorable="d">
+
+  <Grid Margin="24,20,24,20" RowDefinitions="Auto,*">
+    <StackPanel Grid.Row="0" Spacing="3" Margin="0,0,0,16">
+      <StackPanel Orientation="Horizontal" Spacing="10">
+        <Image Source="avares://ExamHelper/Assets/classisland.png"
+               Width="28" Height="28" VerticalAlignment="Center" />
+        <TextBlock Text="ClassIsland 联动" FontSize="24" FontWeight="Bold"
+                   Foreground="{DynamicResource AppTextPrimaryBrush}" />
+      </StackPanel>
+      <TextBlock Text="从 ClassIsland 获取当前日程，并显示在主页和大屏上。"
+                 FontSize="12"
+                 Margin="34,0,0,0"
+                 Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+    </StackPanel>
+
+    <ScrollViewer Grid.Row="1"
+                  VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Spacing="14" Margin="0,0,2,0">
+        <Border Classes="card" Padding="24,22">
+          <StackPanel Spacing="16">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="2">
+                <TextBlock Text="启用 ClassIsland 联动" FontSize="13" FontWeight="Medium"
+                           Foreground="{DynamicResource AppTextPrimaryBrush}" />
+                <TextBlock Text="开启后每 3 秒读取一次 ClassIsland 当前日程"
+                           FontSize="10.5" Classes="tertiary" />
+              </StackPanel>
+              <ToggleSwitch Grid.Column="1"
+                            IsChecked="{Binding ClassIslandIntegrationEnabled, Mode=TwoWay}"
+                            OnContent="" OffContent=""
+                            VerticalAlignment="Center" />
+            </Grid>
+
+            <Border Background="{DynamicResource AppInputBrush}"
+                    CornerRadius="8"
+                    Padding="12,9">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                <Ellipse Width="7" Height="7"
+                         Fill="{DynamicResource AppSuccessBrush}"
+                         VerticalAlignment="Center"
+                         IsVisible="{Binding IsClassIslandConnected}" />
+                <Ellipse Width="7" Height="7"
+                         Fill="{DynamicResource AppTextTertiaryBrush}"
+                         VerticalAlignment="Center"
+                         IsVisible="{Binding !IsClassIslandConnected}" />
+                <TextBlock Grid.Column="1"
+                           Text="{Binding ClassIslandConnectionText}"
+                           FontSize="11"
+                           Foreground="{DynamicResource AppTextSecondaryBrush}"
+                           TextWrapping="Wrap" />
+              </Grid>
+            </Border>
+
+            <StackPanel Spacing="3">
+              <TextBlock Text="插件接口" FontSize="11" Classes="tertiary" />
+              <Border Background="{DynamicResource AppInputBrush}" CornerRadius="8" Padding="11,8">
+                <TextBlock Text="{Binding ClassIslandEndpointText}"
+                           FontSize="10.5"
+                           FontFamily="Consolas"
+                           Foreground="{DynamicResource AppTextSecondaryBrush}" />
+              </Border>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <Border Classes="card" Padding="24,22">
+          <StackPanel Spacing="12">
+            <TextBlock Text="需要安装 HWWCIP 插件" Classes="sectionTitle" />
+            <TextBlock Text="ClassIsland 联动依赖 ClassIsland 侧的 HWWCIP 插件。将 HWWCIP.cipx 安装到 ClassIsland 插件目录并重启 ClassIsland 后，再打开上方开关。"
+                       FontSize="11"
+                       Foreground="{DynamicResource AppTextSecondaryBrush}"
+                       TextWrapping="Wrap"
+                       LineHeight="19" />
+            <Border Background="{DynamicResource AppAccentSoftBrush}"
+                    CornerRadius="8"
+                    Padding="12,9">
+              <TextBlock Text="联动只在本机回环地址读取日程，不会上传课表或连接外部网络。"
+                         FontSize="10.5"
+                         Foreground="{DynamicResource AppAccentTextBrush}"
+                         TextWrapping="Wrap" />
+            </Border>
+          </StackPanel>
+        </Border>
+
+        <Border Classes="card" Padding="24,18">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+            <StackPanel Spacing="3">
+              <TextBlock Text="HWWCIP 仓库"
+                         FontSize="12.5"
+                         FontWeight="Medium"
+                         Foreground="{DynamicResource AppTextPrimaryBrush}" />
+              <TextBlock Text="{Binding PluginRepositoryDisplay}"
+                         FontSize="11"
+                         Foreground="{DynamicResource AppAccentTextBrush}"
+                         TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+            <Button Grid.Column="1"
+                    Classes="ghost"
+                    Command="{Binding OpenPluginRepositoryCommand}"
+                    VerticalAlignment="Center">
+              <StackPanel Orientation="Horizontal" Spacing="7">
+                <fa:SymbolIcon Symbol="OpenFile" FontSize="13" />
+                <TextBlock Text="打开仓库" />
+              </StackPanel>
+            </Button>
+          </Grid>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

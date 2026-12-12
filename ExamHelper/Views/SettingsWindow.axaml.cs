@@ -12,6 +12,7 @@ public partial class SettingsWindow : Window
     private readonly ClockSettingsView _clockView = new();
     private readonly BroadcastSettingsView _broadcastView = new();
     private readonly ScheduleCycleSettingsView _cycleView = new();
+    private readonly ClassIslandSettingsView _classIslandView = new();
     private readonly ReminderSettingsView _reminderView = new();
     private readonly AdvancedSettingsView _advancedView = new();
     private readonly AboutSettingsView _aboutView = new();
@@ -57,6 +58,7 @@ public partial class SettingsWindow : Window
             "clock" => _clockView,
             "broadcast" => _broadcastView,
             "cycle" => _cycleView,
+            "classisland" => _classIslandView,
             "reminder" => _reminderView,
             "advanced" => _advancedView,
             "about" => _aboutView,

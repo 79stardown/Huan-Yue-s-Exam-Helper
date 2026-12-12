@@ -1,3 +1,6 @@
+using System.Net;
+using System.Net.Sockets;
+using System.Text;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
@@ -71,6 +74,7 @@ viewModel.Settings.BackgroundModeIndex = 1;
 SaveSettingsWindow(viewModel.Settings, Path.Combine(outputDirectory, "ui-settings-backgrounds.png"), scrollToEnd: true);
 viewModel.Settings.BackgroundModeIndex = 0;
 SaveSettingsWindow(viewModel.Settings, Path.Combine(outputDirectory, "ui-settings-cycle.png"), "cycle");
+SaveSettingsWindow(viewModel.Settings, Path.Combine(outputDirectory, "ui-settings-classisland.png"), "classisland");
 SaveSettingsWindow(viewModel.Settings, Path.Combine(outputDirectory, "ui-settings-about.png"), "about");
 
 window.SelectPage("home");
@@ -215,6 +219,39 @@ SaveFrame(window, Path.Combine(outputDirectory, "ui-fullscreen-default.png"));
 viewModel.SetFullscreen(false);
 Settle(window);
 
+viewModel.Home.SetClassIslandSchedule(new ClassIslandBridgeSnapshot
+{
+    Ok = true,
+    Plugin = "HWWCIP",
+    PluginVersion = "1.0.0",
+    ClassPlanName = "周三课表",
+    State = "OnClass",
+    StateText = "上课",
+    Current = new ClassIslandScheduleItem
+    {
+        Name = "数学",
+        Teacher = "张老师",
+        Type = "class",
+        Start = "08:00",
+        End = "08:45",
+        RemainingSeconds = 754
+    },
+    Next = new ClassIslandScheduleItem
+    {
+        Name = "英语",
+        Start = "08:55",
+        End = "09:40"
+    }
+});
+window.SelectPage("home");
+Settle(window);
+SaveFrame(window, Path.Combine(outputDirectory, "ui-home-classisland.png"));
+viewModel.SetFullscreen(true);
+Settle(window);
+SaveFrame(window, Path.Combine(outputDirectory, "ui-fullscreen-classisland.png"));
+viewModel.SetFullscreen(false);
+viewModel.Home.SetClassIslandSchedule(null);
+
 viewModel.RequestTomorrowPrompt();
 Settle(window);
 SaveFrame(window, Path.Combine(outputDirectory, "ui-tomorrow-prompt.png"));
@@ -235,6 +272,87 @@ static void TestCoreFlows(ExamHelper.Models.AppSettings settings, MainWindowView
     }
 
     viewModel.Settings.AccentColor = Avalonia.Media.Color.Parse("#0067C0");
+
+    viewModel.Home.SetClassIslandSchedule(new ClassIslandBridgeSnapshot
+    {
+        Ok = true,
+        Plugin = "HWWCIP",
+        PluginVersion = "1.0.0",
+        StateText = "上课",
+        Current = new ClassIslandScheduleItem
+        {
+            Name = "数学",
+            Type = "class",
+            Start = "08:00",
+            End = "08:45",
+            RemainingSeconds = 600
+        },
+        Next = new ClassIslandScheduleItem
+        {
+            Name = "英语",
+            Start = "08:55",
+            End = "09:40"
+        }
+    });
+    if (!viewModel.Home.ShowClassIslandSchedule ||
+        !viewModel.Home.ClassIslandFullscreenLine.Contains("ClassIsland日程") ||
+        !viewModel.Home.ClassIslandScheduleLine.Contains("数学") ||
+        viewModel.Home.HasCountdown ||
+        viewModel.Home.ShowFullscreenNextCountdown ||
+        viewModel.Home.ShowEndCountdown ||
+        viewModel.Home.ShowPaperCounts)
+    {
+        throw new InvalidOperationException("ClassIsland schedule display was not applied.");
+    }
+
+    viewModel.Home.SetClassIslandSchedule(new ClassIslandBridgeSnapshot
+    {
+        Ok = true,
+        Plugin = "HWWCIP",
+        PluginVersion = "1.0.0",
+        State = "Breaking",
+        StateText = "课间",
+        Current = new ClassIslandScheduleItem
+        {
+            Name = "大课间",
+            Type = "break",
+            Start = "09:30",
+            End = "09:50",
+            RemainingSeconds = 300
+        },
+        Next = new ClassIslandScheduleItem
+        {
+            Name = "物理",
+            Start = "09:50",
+            End = "10:35"
+        }
+    });
+    if (!viewModel.Home.ShowClassIslandSchedule ||
+        !viewModel.Home.ClassIslandScheduleLine.Contains("大课间") ||
+        !viewModel.Home.ClassIslandFullscreenLine.Contains("课间") ||
+        viewModel.Home.ShowPaperCounts)
+    {
+        throw new InvalidOperationException("Renamed ClassIsland break display failed.");
+    }
+
+    viewModel.Home.SetClassIslandSchedule(null);
+    if (viewModel.Home.ShowClassIslandSchedule)
+    {
+        throw new InvalidOperationException("ClassIsland schedule display was not cleared.");
+    }
+
+    var originalClassIslandIntegration = settings.ClassIslandIntegrationEnabled;
+    settings.ClassIslandIntegrationEnabled = true;
+    viewModel.Home.RefreshTodayScheduleChoices();
+    if (!viewModel.Home.TodayScheduleChoices.Any(choice => choice.IsClassIslandListening))
+    {
+        throw new InvalidOperationException("ClassIsland listening schedule choice was not added.");
+    }
+
+    settings.ClassIslandIntegrationEnabled = originalClassIslandIntegration;
+    viewModel.Home.RefreshTodayScheduleChoices();
+
+    TestClassIslandBridgeClient();
     viewModel.Settings.BackgroundModeIndex = 0;
     if (viewModel.Settings.ShowBackgroundImage)
     {
@@ -541,6 +659,58 @@ static void Settle(Window window)
     Dispatcher.UIThread.RunJobs();
     window.InvalidateVisual();
     Dispatcher.UIThread.RunJobs();
+}
+
+static void TestClassIslandBridgeClient()
+{
+    TcpListener listener;
+    try
+    {
+        listener = new TcpListener(IPAddress.Loopback, 32188);
+        listener.Start();
+    }
+    catch (SocketException)
+    {
+        // 端口被真实插件占用时跳过本地伪桥接测试。
+        return;
+    }
+
+    try
+    {
+        var serverTask = Task.Run(async () =>
+        {
+            using var client = await listener.AcceptTcpClientAsync();
+            using var stream = client.GetStream();
+            using var reader = new StreamReader(stream, Encoding.UTF8, false, 1024, leaveOpen: true);
+            string? requestLine;
+            do
+            {
+                requestLine = await reader.ReadLineAsync();
+            } while (!string.IsNullOrEmpty(requestLine));
+
+            var json = """
+                       {"schemaVersion":1,"ok":true,"plugin":"HWWCIP","pluginVersion":"1.0.0","serverTime":"2026-12-12T20:00:00+08:00","classPlanName":"周三课表","isClassPlanEnabled":true,"isLessonConfirmed":true,"state":"OnClass","stateText":"上课","current":{"name":"数学","teacher":"张老师","type":"class","start":"08:00","end":"08:45","remainingSeconds":600},"next":{"name":"英语","teacher":"李老师","type":"class","start":"08:55","end":"09:40"},"today":[]}
+                       """;
+            var body = Encoding.UTF8.GetBytes(json);
+            var header = $"HTTP/1.1 200 OK\r\nContent-Type: application/json; charset=utf-8\r\nContent-Length: {body.Length}\r\nConnection: close\r\n\r\n";
+            await stream.WriteAsync(Encoding.ASCII.GetBytes(header));
+            await stream.WriteAsync(body);
+        });
+
+        var snapshot = Task.Run(() => new ClassIslandBridgeClient().FetchAsync()).GetAwaiter().GetResult();
+        serverTask.GetAwaiter().GetResult();
+        if (snapshot is null ||
+            snapshot.Plugin != "HWWCIP" ||
+            snapshot.Current?.Name != "数学" ||
+            snapshot.Next?.Name != "英语")
+        {
+            throw new InvalidOperationException("ClassIsland bridge client HTTP test failed.");
+        }
+    }
+    finally
+    {
+        listener.Stop();
+    }
 }
 
 static void SaveFrame(Window window, string path)

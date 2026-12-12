@@ -14,6 +14,10 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
     private readonly AppSettings _settings;
     private readonly SettingsStore _store;
     private readonly DispatcherTimer _timer;
+    private readonly ClassIslandBridgeClient _classIslandClient = new();
+    private bool _classIslandPolling;
+    private DateTimeOffset _nextClassIslandPoll;
+    private DateTimeOffset _nextExamStatePublish;
 
     private bool _isHomeSelected = true;
     private bool _isScheduleSelected;
@@ -273,7 +277,103 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
 
         RefreshScheduleContext(utcNow, timeZone);
         CheckAutomaticPrompt(utcNow);
+        RefreshClassIslandIntegration(utcNow);
+
+        if (utcNow >= _nextExamStatePublish)
+        {
+            _nextExamStatePublish = utcNow.AddSeconds(2);
+            PublishExamState(utcNow, timeZone);
+        }
     }
+
+    private void PublishExamState(DateTimeOffset utcNow, TimeZoneInfo timeZone)
+    {
+        var local = TimeZoneInfo.ConvertTime(utcNow, timeZone);
+        var today = DateOnly.FromDateTime(local.DateTime);
+        var nowTime = local.TimeOfDay;
+        var dayIndex = ScheduleCycle.ResolveDayIndex(_settings, today);
+        var day = dayIndex >= 0 && dayIndex < _settings.ScheduleDays.Count
+            ? _settings.ScheduleDays[dayIndex]
+            : null;
+
+        var windows = new List<ExamWindow>();
+        var manualDate = _settings.ExamDate ?? today;
+        if (ScheduleCycle.IsManualNonExamDay(_settings, today))
+        {
+            // 手动选择非考试日时不发布考试窗口。
+        }
+        else if (_settings.ExamStartTime is { } manualStart &&
+                 _settings.ExamEndTime is { } manualEnd &&
+                 manualEnd > manualStart &&
+                 manualDate == today)
+        {
+            windows.Add(new ExamWindow(
+                string.IsNullOrWhiteSpace(_settings.ExamSubject) ? "本场考试" : _settings.ExamSubject,
+                manualStart,
+                manualEnd));
+        }
+        else if (day is not null)
+        {
+            windows.AddRange(day.Segments
+                .Where(segment => segment.Kind == SegmentKind.Exam && segment.EndTime > segment.StartTime)
+                .OrderBy(segment => segment.StartTime)
+                .Select(segment => new ExamWindow(segment.Name, segment.StartTime, segment.EndTime)));
+        }
+
+        var active = windows
+            .Where(exam => exam.Start <= nowTime && nowTime < exam.End)
+            .OrderByDescending(exam => exam.Start)
+            .FirstOrDefault();
+        var next = windows
+            .Where(exam => exam.Start > nowTime)
+            .OrderBy(exam => exam.Start)
+            .FirstOrDefault();
+        var last = windows
+            .Where(exam => exam.End <= nowTime)
+            .OrderByDescending(exam => exam.End)
+            .FirstOrDefault();
+
+        var state = new ClassIslandExamState
+        {
+            Date = today.ToString("yyyy-MM-dd"),
+            DayName = day?.Name ?? string.Empty,
+            UpdatedAt = DateTimeOffset.Now.ToString("O")
+        };
+
+        if (active is not null)
+        {
+            state.State = "Ongoing";
+            state.Subject = active.Subject;
+            state.Start = active.Start.ToString(@"hh\:mm");
+            state.End = active.End.ToString(@"hh\:mm");
+            state.NextSubject = next?.Subject ?? string.Empty;
+            state.NextStart = next?.Start.ToString(@"hh\:mm") ?? string.Empty;
+            state.NextEnd = next?.End.ToString(@"hh\:mm") ?? string.Empty;
+        }
+        else if (next is not null)
+        {
+            // 第一场开考前是 Upcoming；已经考过至少一场、但还没到最后一场结束时是 Between。
+            state.State = windows.Any(exam => exam.Start <= nowTime) ? "Between" : "Upcoming";
+            state.Subject = next.Subject;
+            state.Start = next.Start.ToString(@"hh\:mm");
+            state.End = next.End.ToString(@"hh\:mm");
+        }
+        else if (last is not null)
+        {
+            state.State = "Ended";
+            state.Subject = last.Subject;
+            state.Start = last.Start.ToString(@"hh\:mm");
+            state.End = last.End.ToString(@"hh\:mm");
+        }
+        else
+        {
+            state.State = "None";
+        }
+
+        ClassIslandExamStateStore.Write(state);
+    }
+
+    private sealed record ExamWindow(string Subject, TimeSpan Start, TimeSpan End);
 
     private void RefreshAll(DateTimeOffset utcNow)
     {
@@ -395,10 +495,69 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
         Home.RefreshTodayScheduleChoices();
         RefreshAll(DateTimeOffset.UtcNow);
 
+        if (!_settings.ClassIslandIntegrationEnabled)
+        {
+            Home.SetClassIslandSchedule(null);
+            Settings.SetClassIslandStatus(false, "未启用", null);
+        }
+        else
+        {
+            _nextClassIslandPoll = DateTimeOffset.MinValue;
+        }
+
         if (!_settings.DebugModeEnabled && IsDebugSelected)
         {
             Navigate("home");
         }
+    }
+
+    private void RefreshClassIslandIntegration(DateTimeOffset utcNow)
+    {
+        if (!_settings.ClassIslandIntegrationEnabled)
+        {
+            return;
+        }
+
+        if (_classIslandPolling || utcNow < _nextClassIslandPoll)
+        {
+            return;
+        }
+
+        _nextClassIslandPoll = utcNow.AddSeconds(3);
+        _classIslandPolling = true;
+        _ = PollClassIslandAsync();
+    }
+
+    private async Task PollClassIslandAsync()
+    {
+        var snapshot = await _classIslandClient.FetchAsync();
+        _classIslandPolling = false;
+
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (!_settings.ClassIslandIntegrationEnabled)
+            {
+                Home.SetClassIslandSchedule(null);
+                Settings.SetClassIslandStatus(false, "未启用", null);
+                return;
+            }
+
+            if (snapshot is null)
+            {
+                Home.SetClassIslandSchedule(null);
+                Settings.SetClassIslandStatus(
+                    false,
+                    "未检测到 HWWCIP 插件，或 ClassIsland 未运行。",
+                    null);
+                return;
+            }
+
+            Home.SetClassIslandSchedule(snapshot);
+            Settings.SetClassIslandStatus(
+                true,
+                $"已连接 HWWCIP v{snapshot.PluginVersion}",
+                snapshot.PluginVersion);
+        });
     }
 
     private void OnScheduleChanged()

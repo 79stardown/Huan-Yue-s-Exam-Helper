@@ -4,3 +4,7 @@ dist/
 .vs/
 *.user
 *.suo
+HWWCIP/
+artifacts/about-banner-source.png
+artifacts/classisland-icon.ico
+artifacts/hwwcip-icon-source.jpg

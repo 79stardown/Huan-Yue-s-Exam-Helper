@@ -51,6 +51,9 @@ public sealed class SettingsViewModel : ObservableObject
     private bool _suppressDefaultBackgroundSelection;
     private bool _askTomorrowEnabled;
     private TimeSpan? _tomorrowPromptTime;
+    private bool _isClassIslandConnected;
+    private string _classIslandConnectionText = "未启用";
+    private string _classIslandPluginVersion = string.Empty;
 
     public SettingsViewModel(AppSettings settings, SettingsStore store)
     {
@@ -97,9 +100,66 @@ public sealed class SettingsViewModel : ObservableObject
         OpenDataFolderCommand = new RelayCommand(OpenDataFolder);
         OpenRepositoryCommand = new RelayCommand(() => OpenExternal(RepositoryUrl));
         OpenLicenseCommand = new RelayCommand(() => OpenExternal(LicenseUrl));
+        OpenPluginRepositoryCommand = new RelayCommand(() => OpenExternal(PluginRepositoryUrl));
 
         LoadBackgroundImage();
         ThemeService.Apply(_settings.Theme, _settings.AccentColorHex);
+        _classIslandConnectionText = _settings.ClassIslandIntegrationEnabled
+            ? "正在检测 HWWCIP 插件…"
+            : "未启用";
+    }
+
+    public bool ClassIslandIntegrationEnabled
+    {
+        get => _settings.ClassIslandIntegrationEnabled;
+        set
+        {
+            if (_settings.ClassIslandIntegrationEnabled == value)
+            {
+                return;
+            }
+
+            _settings.ClassIslandIntegrationEnabled = value;
+            OnPropertyChanged();
+            if (!value)
+            {
+                SetClassIslandStatus(false, "未启用", null);
+            }
+            else if (!_isClassIslandConnected)
+            {
+                SetClassIslandStatus(false, "正在检测 HWWCIP 插件…", null);
+            }
+
+            _store.Save(_settings);
+            SettingsChanged?.Invoke();
+        }
+    }
+
+    public bool IsClassIslandConnected
+    {
+        get => _isClassIslandConnected;
+        private set => SetProperty(ref _isClassIslandConnected, value);
+    }
+
+    public string ClassIslandConnectionText
+    {
+        get => _classIslandConnectionText;
+        private set => SetProperty(ref _classIslandConnectionText, value);
+    }
+
+    public string ClassIslandPluginVersion
+    {
+        get => _classIslandPluginVersion;
+        private set => SetProperty(ref _classIslandPluginVersion, value);
+    }
+
+    public string ClassIslandEndpointText => "http://127.0.0.1:32188/v1/schedule";
+
+    public void SetClassIslandStatus(bool connected, string text, string? pluginVersion)
+    {
+        IsClassIslandConnected = connected;
+        ClassIslandConnectionText = text;
+        ClassIslandPluginVersion = pluginVersion ?? string.Empty;
     }
 
     private IBrush _backgroundBrush;
@@ -118,6 +178,7 @@ public sealed class SettingsViewModel : ObservableObject
     public IRelayCommand OpenDataFolderCommand { get; }
     public IRelayCommand OpenRepositoryCommand { get; }
     public IRelayCommand OpenLicenseCommand { get; }
+    public IRelayCommand OpenPluginRepositoryCommand { get; }
 
     public TimeZoneOption? SelectedTimeZone
     {
@@ -534,12 +595,14 @@ public sealed class SettingsViewModel : ObservableObject
 
     public const string RepositoryUrl = "https://github.com/79stardown/Huan-Yue-s-Exam-Helper";
     public const string LicenseUrl = "https://github.com/79stardown/Huan-Yue-s-Exam-Helper/blob/main/LICENSE";
+    public const string PluginRepositoryUrl = "https://github.com/79stardown/HEH-Working-With-ClassIsland-Plugin";
 
     public string AppVersion =>
-        typeof(SettingsViewModel).Assembly.GetName().Version?.ToString(3) ?? "1.1.1";
+        typeof(SettingsViewModel).Assembly.GetName().Version?.ToString(3) ?? "1.2.0";
 
-    public string CodenameDisplay => "Michele（米雪儿）";
+    public string CodenameDisplay => "Leona（蕾欧娜）";
     public string RepositoryDisplay => "github.com/79stardown/Huan-Yue-s-Exam-Helper";
+    public string PluginRepositoryDisplay => "github.com/79stardown/HEH-Working-With-ClassIsland-Plugin";
     public string LicenseName => "MIT License";
     public string CopyrightText => "© 2026 79stardown · 以 MIT License 开源";
     public string RuntimeDescription => $".NET {Environment.Version.Major} · Avalonia 11.3.22 · FluentAvalonia 2.4.1";
