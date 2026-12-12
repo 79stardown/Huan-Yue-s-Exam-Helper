@@ -19,6 +19,8 @@ public sealed class ThemeOption
 
 public sealed record AccentColorPreset(string Name, string Hex, IBrush Brush);
 
+public sealed record FullscreenPositionOption(string DisplayName, string Value);
+
 public sealed class BuiltInBackgroundOption
 {
     public BuiltInBackgroundOption(BuiltInBackground model, Bitmap? preview)
@@ -48,6 +50,7 @@ public sealed class SettingsViewModel : ObservableObject
     private double _backgroundDim;
     private string _backgroundImageStatus = string.Empty;
     private BuiltInBackgroundOption? _selectedDefaultBackground;
+    private FullscreenPositionOption? _selectedFullscreenPosition;
     private bool _suppressDefaultBackgroundSelection;
     private bool _askTomorrowEnabled;
     private TimeSpan? _tomorrowPromptTime;
@@ -71,6 +74,9 @@ public sealed class SettingsViewModel : ObservableObject
         DefaultBackgrounds = BuiltInBackgrounds.All
             .Select(model => new BuiltInBackgroundOption(model, LoadBuiltInBackground(model.AssetUri)))
             .ToList();
+        _selectedFullscreenPosition = FullscreenPositionOptions.FirstOrDefault(option =>
+            string.Equals(option.Value, _settings.FullscreenControlsPosition, StringComparison.OrdinalIgnoreCase))
+            ?? FullscreenPositionOptions[1];
 
         _selectedTimeZone = _timeZones.FirstOrDefault(option => option.Id == _settings.TimeZoneId) ?? _timeZones.FirstOrDefault();
         _selectedTheme = _themes.FirstOrDefault(option => option.Key == _settings.Theme) ?? _themes[0];
@@ -172,6 +178,13 @@ public sealed class SettingsViewModel : ObservableObject
     public IReadOnlyList<AccentColorPreset> AccentPresets { get; }
     public IReadOnlyList<string> BackgroundModes { get; } = ["纯色背景", "自定义图片"];
     public IReadOnlyList<BuiltInBackgroundOption> DefaultBackgrounds { get; }
+    public IReadOnlyList<FullscreenPositionOption> FullscreenPositionOptions { get; } =
+    [
+        new("左上", "TopLeft"),
+        new("右上", "TopRight"),
+        new("左下", "BottomLeft"),
+        new("右下", "BottomRight")
+    ];
 
     public IRelayCommand ClearBackgroundImageCommand { get; }
     public IRelayCommand RequestTomorrowPromptCommand { get; }
@@ -328,6 +341,39 @@ public sealed class SettingsViewModel : ObservableObject
 
             _settings.BackgroundDim = clamped;
             OnPropertyChanged(nameof(BackgroundDimPercent));
+            _store.Save(_settings);
+            SettingsChanged?.Invoke();
+        }
+    }
+
+    public bool CompactFullscreen
+    {
+        get => _settings.CompactFullscreen;
+        set
+        {
+            if (_settings.CompactFullscreen == value)
+            {
+                return;
+            }
+
+            _settings.CompactFullscreen = value;
+            OnPropertyChanged();
+            _store.Save(_settings);
+            SettingsChanged?.Invoke();
+        }
+    }
+
+    public FullscreenPositionOption? SelectedFullscreenPosition
+    {
+        get => _selectedFullscreenPosition;
+        set
+        {
+            if (value is null || !SetProperty(ref _selectedFullscreenPosition, value))
+            {
+                return;
+            }
+
+            _settings.FullscreenControlsPosition = value.Value;
             _store.Save(_settings);
             SettingsChanged?.Invoke();
         }
@@ -598,7 +644,7 @@ public sealed class SettingsViewModel : ObservableObject
     public const string PluginRepositoryUrl = "https://github.com/79stardown/HEH-Working-With-ClassIsland-Plugin";
 
     public string AppVersion =>
-        typeof(SettingsViewModel).Assembly.GetName().Version?.ToString(3) ?? "1.2.0";
+        typeof(SettingsViewModel).Assembly.GetName().Version?.ToString(3) ?? "1.2.1";
 
     public string CodenameDisplay => "Leona（蕾欧娜）";
     public string RepositoryDisplay => "github.com/79stardown/Huan-Yue-s-Exam-Helper";

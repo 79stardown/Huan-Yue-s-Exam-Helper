@@ -1,5 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
+using Avalonia;
+using Avalonia.Layout;
 using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -281,6 +283,27 @@ public sealed class HomeViewModel : ObservableObject
 
     public bool ShowPaperCounts => !_isManualNonExamDay && !_showClassIslandSchedule;
 
+    public bool CompactFullscreen => _settings.CompactFullscreen;
+
+    public bool ShowCompactLayout => CompactFullscreen && ShowPaperCounts;
+
+    public bool ShowRegularPaperCards => ShowPaperCounts && !CompactFullscreen;
+
+    public HorizontalAlignment FullscreenControlsHorizontalAlignment =>
+        _settings.FullscreenControlsPosition is "TopLeft" or "BottomLeft"
+            ? HorizontalAlignment.Left
+            : HorizontalAlignment.Right;
+
+    public VerticalAlignment FullscreenControlsVerticalAlignment =>
+        _settings.FullscreenControlsPosition is "BottomLeft" or "BottomRight"
+            ? VerticalAlignment.Bottom
+            : VerticalAlignment.Top;
+
+    public Thickness FullscreenBrandingMargin =>
+        _settings.FullscreenControlsPosition == "TopLeft"
+            ? new Thickness(230, 0, 0, 0)
+            : default;
+
     public bool ShowClassIslandSchedule
     {
         get => _showClassIslandSchedule;
@@ -289,6 +312,8 @@ public sealed class HomeViewModel : ObservableObject
             if (SetProperty(ref _showClassIslandSchedule, value))
             {
                 OnPropertyChanged(nameof(ShowPaperCounts));
+                OnPropertyChanged(nameof(ShowCompactLayout));
+                OnPropertyChanged(nameof(ShowRegularPaperCards));
             }
         }
     }
@@ -504,6 +529,12 @@ public sealed class HomeViewModel : ObservableObject
     {
         OnPropertyChanged(nameof(ShowSeconds));
         OnPropertyChanged(nameof(ClockSecondsInline));
+        OnPropertyChanged(nameof(CompactFullscreen));
+        OnPropertyChanged(nameof(ShowCompactLayout));
+        OnPropertyChanged(nameof(ShowRegularPaperCards));
+        OnPropertyChanged(nameof(FullscreenControlsHorizontalAlignment));
+        OnPropertyChanged(nameof(FullscreenControlsVerticalAlignment));
+        OnPropertyChanged(nameof(FullscreenBrandingMargin));
     }
 
     public void SetManualNonExamDay(bool value)
@@ -515,6 +546,8 @@ public sealed class HomeViewModel : ObservableObject
 
         _isManualNonExamDay = value;
         OnPropertyChanged(nameof(ShowPaperCounts));
+        OnPropertyChanged(nameof(ShowCompactLayout));
+        OnPropertyChanged(nameof(ShowRegularPaperCards));
         var timeZone = TimeZoneCatalog.Find(_settings.TimeZoneId);
         var utcNow = DateTimeOffset.UtcNow;
         UpdateCountdown(utcNow, timeZone);

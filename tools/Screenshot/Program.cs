@@ -82,6 +82,26 @@ viewModel.SetFullscreen(true);
 Settle(window);
 SaveFrame(window, Path.Combine(outputDirectory, "ui-fullscreen.png"));
 
+settings.CompactFullscreen = true;
+viewModel.Home.RefreshPreferences();
+Settle(window);
+SaveFrame(window, Path.Combine(outputDirectory, "ui-fullscreen-compact.png"));
+
+settings.FullscreenControlsPosition = "BottomLeft";
+viewModel.Home.RefreshPreferences();
+Settle(window);
+SaveFrame(window, Path.Combine(outputDirectory, "ui-fullscreen-compact-bottomleft.png"));
+
+settings.FullscreenControlsPosition = "TopLeft";
+viewModel.Home.RefreshPreferences();
+Settle(window);
+SaveFrame(window, Path.Combine(outputDirectory, "ui-fullscreen-compact-topleft.png"));
+
+settings.CompactFullscreen = false;
+settings.FullscreenControlsPosition = "TopRight";
+viewModel.Home.RefreshPreferences();
+Settle(window);
+
 settings.Theme = "Dark";
 store.Save(settings);
 viewModel.Settings.SelectedTheme = viewModel.Settings.Themes.First(theme => theme.Key == "Dark");

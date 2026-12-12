@@ -294,8 +294,9 @@
       <Viewbox Stretch="Uniform">
         <Grid Width="1600" Height="900">
           <Grid Margin="64,48,64,48" RowDefinitions="Auto,*,Auto">
-            <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
-              <StackPanel Orientation="Horizontal" Spacing="15">
+            <Grid Grid.Row="0">
+              <StackPanel Orientation="Horizontal" Spacing="15"
+                          Margin="{Binding FullscreenBrandingMargin}">
                 <Border Width="52" Height="52" CornerRadius="8"
                         Background="#EAF4FF" ClipToBounds="True"
                         BorderBrush="#55FFFFFF" BorderThickness="1">
@@ -309,21 +310,6 @@
                 </StackPanel>
               </StackPanel>
 
-              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8"
-                          VerticalAlignment="Center">
-                <Button Classes="fsGhost" Command="{Binding BeginEditCommand}">
-                  <StackPanel Orientation="Horizontal" Spacing="7">
-                    <fa:SymbolIcon Symbol="Edit" FontSize="13" />
-                    <TextBlock Text="编辑信息" />
-                  </StackPanel>
-                </Button>
-                <Button Classes="fsGhost" Command="{Binding ToggleFullscreenCommand}">
-                  <StackPanel Orientation="Horizontal" Spacing="7">
-                    <fa:SymbolIcon Symbol="BackToWindow" FontSize="13" />
-                    <TextBlock Text="退出全屏" />
-                  </StackPanel>
-                </Button>
-              </StackPanel>
             </Grid>
 
             <StackPanel Grid.Row="1" Width="1400"
@@ -399,15 +385,70 @@
               <Border Height="1" Width="720" Background="#33FFFFFF"
                       HorizontalAlignment="Center" Margin="0,4,0,26" />
 
-              <TextBlock Text="{Binding FullscreenSubjectText}"
-                         FontSize="54"
-                         FontWeight="SemiBold"
-                         Foreground="White"
-                         HorizontalAlignment="Center"
-                         TextAlignment="Center"
-                         TextWrapping="Wrap" />
-              <TextBlock Text="{Binding FullscreenSessionText}"
-                         FontSize="24"
+              <StackPanel IsVisible="{Binding !ShowCompactLayout}" Spacing="0">
+                <TextBlock Text="{Binding FullscreenSubjectText}"
+                           FontSize="54"
+                           FontWeight="SemiBold"
+                           Foreground="White"
+                           HorizontalAlignment="Center"
+                           TextAlignment="Center"
+                           TextWrapping="Wrap" />
+                <TextBlock Text="{Binding FullscreenSessionText}"
+                           FontSize="24"
+                           Foreground="#C7FFFFFF"
+                           HorizontalAlignment="Center"
+                           Margin="0,8,0,0" />
+              </StackPanel>
+
+              <!-- 紧凑模式：科目占两行，右侧上下分别是试卷和答题卡 -->
+              <Grid IsVisible="{Binding ShowCompactLayout}"
+                    ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto"
+                    ColumnSpacing="36" RowSpacing="10"
+                    HorizontalAlignment="Center" Margin="0,20,0,0">
+                <TextBlock Grid.RowSpan="2"
+                           Text="{Binding FullscreenSubjectText}"
+                           FontSize="64"
+                           FontWeight="SemiBold"
+                           Foreground="White"
+                           MaxWidth="720"
+                           TextWrapping="Wrap"
+                           TextAlignment="Center"
+                           VerticalAlignment="Center" />
+
+                <Border Grid.Column="1" Grid.Row="0"
+                        Width="340" Height="74"
+                        Background="#1AFFFFFF"
+                        BorderBrush="#30FFFFFF" BorderThickness="1"
+                        CornerRadius="8" Padding="16,8">
+                  <Grid ColumnDefinitions="Auto,*,Auto" VerticalAlignment="Center">
+                    <TextBlock Text="试卷" FontSize="20" Foreground="#C7FFFFFF"
+                               VerticalAlignment="Center" />
+                    <TextBox Grid.Column="1" Classes="fsNumberCompact"
+                             Text="{Binding PaperPagesText, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
+                    <TextBlock Grid.Column="2" Text="张" FontSize="22" Foreground="#E6FFFFFF"
+                               VerticalAlignment="Center" />
+                  </Grid>
+                </Border>
+
+                <Border Grid.Column="1" Grid.Row="1"
+                        Width="340" Height="74"
+                        Background="#1AFFFFFF"
+                        BorderBrush="#30FFFFFF" BorderThickness="1"
+                        CornerRadius="8" Padding="16,8">
+                  <Grid ColumnDefinitions="Auto,*,Auto" VerticalAlignment="Center">
+                    <TextBlock Text="答题卡" FontSize="20" Foreground="#C7FFFFFF"
+                               VerticalAlignment="Center" />
+                    <TextBox Grid.Column="1" Classes="fsNumberCompact"
+                             Text="{Binding AnswerSheetPagesText, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
+                    <TextBlock Grid.Column="2" Text="张" FontSize="22" Foreground="#E6FFFFFF"
+                               VerticalAlignment="Center" />
+                  </Grid>
+                </Border>
+              </Grid>
+
+              <TextBlock IsVisible="{Binding ShowCompactLayout}"
+                         Text="{Binding FullscreenSessionText}"
+                         FontSize="22"
                          Foreground="#C7FFFFFF"
                          HorizontalAlignment="Center"
                          Margin="0,8,0,0" />
@@ -429,7 +470,7 @@
 
               <StackPanel Orientation="Horizontal" Spacing="14"
                           HorizontalAlignment="Center" Margin="0,28,0,0"
-                          IsVisible="{Binding ShowPaperCounts}">
+                          IsVisible="{Binding ShowRegularPaperCards}">
                 <Border Width="330" Height="158" Background="#1AFFFFFF"
                         BorderBrush="#30FFFFFF" BorderThickness="1"
                         CornerRadius="8" Padding="22,16">
@@ -480,6 +521,25 @@
                          FontSize="12.5" Foreground="#66FFFFFF" VerticalAlignment="Center" />
             </Grid>
           </Grid>
+
+          <StackPanel Orientation="Horizontal" Spacing="8"
+                      Panel.ZIndex="20"
+                      Margin="64,48,64,80"
+                      HorizontalAlignment="{Binding FullscreenControlsHorizontalAlignment}"
+                      VerticalAlignment="{Binding FullscreenControlsVerticalAlignment}">
+            <Button Classes="fsGhost" Command="{Binding BeginEditCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="7">
+                <fa:SymbolIcon Symbol="Edit" FontSize="13" />
+                <TextBlock Text="编辑信息" />
+              </StackPanel>
+            </Button>
+            <Button Classes="fsGhost" Command="{Binding ToggleFullscreenCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="7">
+                <fa:SymbolIcon Symbol="BackToWindow" FontSize="13" />
+                <TextBlock Text="退出全屏" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
         </Grid>
       </Viewbox>
     </Grid>

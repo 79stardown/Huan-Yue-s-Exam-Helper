@@ -211,6 +211,29 @@
     <Setter Property="BorderBrush" Value="#55FFFFFF" />
   </Style>
 
+  <Style Selector="TextBox.fsNumberCompact">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Foreground" Value="White" />
+    <Setter Property="FontSize" Value="34" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Width" Value="110" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="MinHeight" Value="44" />
+    <Setter Property="TextAlignment" Value="Right" />
+    <Setter Property="CaretBrush" Value="White" />
+  </Style>
+  <Style Selector="TextBox.fsNumberCompact /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+  <Style Selector="TextBox.fsNumberCompact:focus /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="#26FFFFFF" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="#55FFFFFF" />
+  </Style>
+
   <Style Selector="fa|NumberBox.pageNumber">
     <Setter Property="FontSize" Value="24" />
     <Setter Property="FontWeight" Value="SemiBold" />

@@ -14,6 +14,8 @@ public sealed class AppSettings
     public string BackgroundColorHex { get; set; } = "#0B1730";
     public string BackgroundImagePath { get; set; } = string.Empty;
     public double BackgroundDim { get; set; } = 0.42;
+    public bool CompactFullscreen { get; set; }
+    public string FullscreenControlsPosition { get; set; } = "TopRight";
 
     // 首页考试信息
     public string ExamSubject { get; set; } = string.Empty;

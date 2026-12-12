@@ -249,6 +249,47 @@
           </StackPanel>
         </Border>
 
+        <Border Classes="card" Padding="24,22">
+          <StackPanel Spacing="16">
+            <TextBlock Text="全屏布局" Classes="sectionTitle" />
+
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+              <StackPanel Spacing="2">
+                <TextBlock Text="紧凑考试信息" FontSize="12.5" FontWeight="Medium"
+                           Foreground="{DynamicResource AppTextPrimaryBrush}" />
+                <TextBlock Text="科目占两行，右侧上下分别显示试卷和答题卡数量。"
+                           FontSize="10.5" Classes="tertiary" TextWrapping="Wrap" />
+              </StackPanel>
+              <ToggleSwitch Grid.Column="1"
+                            IsChecked="{Binding CompactFullscreen, Mode=TwoWay}"
+                            OnContent="" OffContent=""
+                            VerticalAlignment="Center" />
+            </Grid>
+
+            <Border Height="1" Background="{DynamicResource AppDividerBrush}" />
+
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+              <StackPanel Spacing="2">
+                <TextBlock Text="全屏按钮位置" FontSize="12.5" FontWeight="Medium"
+                           Foreground="{DynamicResource AppTextPrimaryBrush}" />
+                <TextBlock Text="调整编辑信息和退出全屏按钮在屏幕四角的位置。"
+                           FontSize="10.5" Classes="tertiary" TextWrapping="Wrap" />
+              </StackPanel>
+              <ComboBox Grid.Column="1"
+                        Width="150"
+                        ItemsSource="{Binding FullscreenPositionOptions}"
+                        SelectedItem="{Binding SelectedFullscreenPosition, Mode=TwoWay}"
+                        VerticalAlignment="Center">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:FullscreenPositionOption">
+                    <TextBlock Text="{Binding DisplayName}" />
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+            </Grid>
+          </StackPanel>
+        </Border>
+
         <Border Classes="card" Padding="18,15">
           <StackPanel Orientation="Horizontal" Spacing="10">
             <fa:SymbolIcon Symbol="Important" FontSize="15"

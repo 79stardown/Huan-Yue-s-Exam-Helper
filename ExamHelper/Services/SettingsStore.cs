@@ -132,6 +132,17 @@ public sealed class SettingsStore
 
     public void Normalize(AppSettings settings)
     {
+        if (!BuiltInBackgrounds.All.Any(background =>
+                string.Equals(background.Id, settings.DefaultBackgroundId, StringComparison.OrdinalIgnoreCase)))
+        {
+            settings.DefaultBackgroundId = BuiltInBackgrounds.DefaultId;
+        }
+
+        if (settings.FullscreenControlsPosition is not ("TopLeft" or "TopRight" or "BottomLeft" or "BottomRight"))
+        {
+            settings.FullscreenControlsPosition = "TopRight";
+        }
+
         settings.TimeZoneId = string.IsNullOrWhiteSpace(settings.TimeZoneId)
             ? DefaultSettings.Create().TimeZoneId
             : settings.TimeZoneId;
